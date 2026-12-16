@@ -483,8 +483,10 @@ html:not(.robot-live) .readout { visibility: hidden; }
 .nb a:hover { text-decoration: underline; }
 /* A 44 px tap target for the one-line titles; the margin keeps the row exactly as drawn. */
 .nb a { position: relative; padding: 11px 0; margin: -11px 0; }
+/* The number sits in the row's left padding. The link is its positioning box, so the offsets are
+   measured from the link: 62 px back across the padding, 11 px down past the extra tap height. */
 .nb .n {
-  position: absolute; left: 16px; top: 16px; width: 44px; height: 44px;
+  position: absolute; left: -62px; top: 11px; width: 44px; height: 44px;
   display: grid; place-items: center; border-radius: var(--r-cell);
   padding-bottom: 3px; color: var(--text);
   background:
@@ -665,7 +667,7 @@ blockquote footer::before { content: ""; width: 28px; height: 1px; background: v
   .syllabus { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .group-found .nbs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .nb { padding-left: 70px; }
-  .nb .n { left: 10px; }
+  .nb .n { left: -60px; }
   .cmd-term pre { padding: 20px 18px 22px; font-size: 14px; }
   .term-foot { padding: 16px 18px 18px; }
   .prereq { padding: 24px 20px; }
