@@ -1,421 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Deep Reinforcement Learning: Zero to Hero</title>
-    <meta name="description" content="The most hands-on reinforcement learning course on the internet. 18 notebooks, from MDPs to Dreamer to GRPO — with a voice-capable AI tutor watching over your shoulder.">
-    <meta property="og:title" content="Deep Reinforcement Learning: Zero to Hero">
-    <meta property="og:description" content="Line by line. By you. From MDPs to AlphaZero and GRPO. 18 hands-on notebooks plus a voice-capable AI Companion.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Reinforcement Learning: Zero to Hero!</title>
+<meta name="description" content="A free, hands-on course in deep reinforcement learning: 20 Jupyter notebooks, from MDPs to DQN, PPO, AlphaZero, RL for language models, world models and robot policies. You write the key lines of every algorithm and train the agents yourself.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://drlzh.ai/">
+<meta property="og:title" content="Deep Reinforcement Learning: Zero to Hero!">
+<meta property="og:description" content="20 notebooks, from MDPs to AlphaZero, RL for language models, world models and robot policies. You write the key lines of every algorithm, then train the agents yourself.">
+<meta property="og:image" content="https://drlzh.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A line drawing of a four-legged robot on a grid floor, beside the title: Deep Reinforcement Learning: Zero to Hero!">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080C16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23080C16%22/%3E%3Cg fill=%22none%22 stroke=%22%23F4F1EA%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 10.5h17l2.5 2.5v3H6z%22/%3E%3Cpath d=%22M10 16l-2.5 4.5L10 25M21 16l-2.5 4.5L21 25%22/%3E%3C/g%3E%3Cpath d=%22M23 13.5h2.5%22 stroke=%22%23FFB52E%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<script>
+  // One theme, dark: the page only notes that JavaScript runs.
+  document.documentElement.classList.add('js');
+</script>
+<link rel="preload" href="fonts/hubot-sans-200-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mona-sans-200-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jersey-25-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="robot.js" defer></script>
+<script src="main.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 
-<nav class="nav">
-    <div class="nav-inner">
-        <a class="nav-logo" href="#top">
-            <span class="logo-dot"></span>
-            <span>drlzh</span>
-        </a>
-        <div class="nav-links">
-            <a href="#curriculum">Curriculum</a>
-            <a href="#companion">Companion</a>
-            <a href="#quickstart">Quickstart</a>
-            <a href="https://github.com/alessiodm/drl-zh" class="nav-cta">GitHub ↗</a>
-        </div>
-    </div>
-</nav>
-
-<header class="hero" id="top">
-    <canvas class="hero-canvas" id="heroCanvas"></canvas>
-    <div class="hero-vignette"></div>
-    <div class="hero-grain"></div>
-
-    <div class="hero-content">
-        <div class="hero-kicker"><span class="kicker-dot"></span> Deep Reinforcement Learning · Zero to Hero</div>
-        <h1 class="hero-title">
-            Line by line.<br>
-            By you.<br>
-            <span class="hero-accent">From MDPs to AlphaZero and GRPO.</span>
-        </h1>
-        <p class="hero-sub">
-            The most hands&#8209;on reinforcement learning course on the internet. 18 guided notebooks, every algorithm built from scratch, with a voice&#8209;capable AI tutor watching over your shoulder.
-        </p>
-        <div class="hero-ctas">
-            <a href="https://github.com/alessiodm/drl-zh" class="btn btn-primary">Start the Notebooks <span class="arrow">→</span></a>
-            <a href="#companion" class="btn btn-secondary">Meet the Companion</a>
-        </div>
-        <div class="hero-meta">
-            <span><strong>18</strong> notebooks</span>
-            <span class="sep">·</span>
-            <span><strong>MIT</strong> licensed</span>
-            <span class="sep">·</span>
-            <span><strong>Docker</strong>-ready</span>
-        </div>
-    </div>
-
-    <div class="hero-scroll">
-        <span>Scroll</span>
-        <div class="scroll-line"></div>
-    </div>
-
-    <div class="hero-morph-label" id="morphLabel">robot</div>
+<header class="top" id="top">
+  <div class="top-in wrap">
+    <a class="mark" href="#main" aria-label="Deep RL: Zero to Hero!, to the top of the page">
+      <svg class="mark-bot" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path class="mb-far" d="M8.6 12.2l-1.9 3.4 1.9 3.6M18.1 12.2l-1.9 3.4 1.9 3.6"/>
+        <path class="mb-body" d="M3.5 8.2h14.6l2 1.9v2.6H3.5z"/>
+        <path class="mb-panel" d="M6 8.2l.9-1.6h9.6l1.6 1.6"/>
+        <path class="mb-near" d="M6.6 12.7l-2.2 3.6 2.2 3.9M16.1 12.7l-2.2 3.6 2.2 3.9"/>
+        <path class="mb-eye" d="M20.1 10.1v2.6"/>
+      </svg>
+      <span class="mark-name"><span class="mark-long">Deep RL: </span>Zero to Hero!</span>
+    </a>
+    <nav aria-label="Sections">
+      <a class="nav-link" href="#course">Course</a>
+      <a class="nav-link" href="#start">Start</a>
+      <a class="key key-sm nav-gh" href="https://github.com/alessiodm/drl-zh"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    </nav>
+  </div>
 </header>
 
-<section class="section section-pitch">
-    <div class="container narrow">
-        <p class="pitch-lead">
-            RL tackles one question: <em>how can an agent learn to make optimal decisions by interacting with an environment?</em> No one feeds it answers. It learns by trying, failing, and being nudged by a sparse reward — much like we do.
-        </p>
-        <p class="pitch-lead dim">
-            This course is the full pipeline: you'll implement <strong>DQN</strong>, <strong>SAC</strong>, <strong>PPO</strong>, <strong>AlphaZero</strong>, <strong>Dreamer</strong>, and <strong>GRPO</strong> from scratch. You'll play Atari, land on the Moon, train robots, and align LLMs — by filling in <code>#&nbsp;TODO</code> blocks, with a <code>solution/</code> folder (or the Companion) one click away.
-        </p>
+<main id="main">
+
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="stage" id="stage">
+    <div id="robot" class="robot-slot">
+      <svg class="robot-still" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Line drawing of a four-legged robot standing on a floor grid." focusable="false"><rect width="1200" height="800" fill="#080C16"/><radialGradient id="drlzh-robot-1-pool"><stop offset="0" stop-color="#213858" stop-opacity="0.55"/><stop offset="0.3" stop-color="#213858" stop-opacity="0.495"/><stop offset="0.55" stop-color="#213858" stop-opacity="0.33"/><stop offset="0.78" stop-color="#213858" stop-opacity="0.138"/><stop offset="1" stop-color="#213858" stop-opacity="0"/></radialGradient><circle r="1" transform="matrix(431.36 96.07 -153.12 93.36 596.12 545.71)" fill="url(#drlzh-robot-1-pool)"/><path d="M590.5 542L714.5 569.6" stroke="#213858" stroke-opacity="1" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M785.4 310.1L860.8 319.1M860.8 319.1L940.6 328.5M940.6 328.5L1025.3 338.6M1025.3 338.6L1115.2 349.2M-4.9 368.6L-91.2 390.2M-91.2 390.2L-188.2 414.4M608.1 307.2L677.8 316M677.8 316L751.5 325.3M751.5 325.3L829.7 335.2M1000.9 356.7L1094.9 368.6M1094.9 368.6L1195.3 381.2M1195.3 381.2L1302.8 394.8M1302.8 394.8L1418.1 409.3M265.5 325.3L203.4 342.1M203.4 342.1L134.7 360.6M134.7 360.6L58.2 381.2M58.2 381.2L-27.5 404.4M-27.5 404.4L-124.1 430.4M-124.1 430.4L-234 460.1M-234 460.1L-359.9 494M-359.9 494L-505.7 533.4M434 304.4L498.2 313M498.2 313L566 322.1M1291.4 419.6L1413.7 436.1M1413.7 436.1L1546 453.8M384 319.1L329.1 335.2M329.1 335.2L268.4 352.9M-290.9 516.9L-438.3 560.1M-438.3 560.1L-612.2 611.1M384 319.1L449.9 328.5M1408.8 466.5L1550.3 486.9M1550.3 486.9L1704.6 509.1M498.2 313L449.9 328.5M-540.6 646.4L-754.8 715.1M265.5 325.3L329.1 335.2M1555.3 525L1722.5 550.9M608.1 307.2L566 322.1M-679.9 763.8L-955.4 861.5M142.3 331.8L203.4 342.1M203.4 342.1L268.4 352.9M1743.5 600.2L1946.4 634.2M714.1 301.6L677.8 316M677.8 316L637.9 331.8M-594.1 819.6L-880.6 933M-880.6 933L-1258.6 1082.7M72.5 349.2L134.7 360.6M1768.6 659.1L1994 700.3M785.4 310.1L751.5 325.3M-792.3 1017.5L-1194.8 1197.9M-4.9 368.6L58.2 381.2M1799.1 730.7L2052.7 781.6M860.8 319.1L829.7 335.2M-686.5 1118.6L-1115.8 1340.4M-91.2 390.2L-27.5 404.4M1837 819.6L2126.7 884.1M940.6 328.5L912.6 345.6M-557.4 1241.9L-1015.5 1521.3M-188.2 414.4L-124.1 430.4M1885.4 933L2222.8 1017.5M1025.3 338.6L1000.9 356.7M-396.5 1395.7L-884.1 1758.3M-297.9 441.8L-234 460.1M1949.2 1082.7L2353 1197.9M1115.2 349.2L1094.9 368.6M-190.2 1592.8L-704.3 2082.6M-423 473.1L-359.9 494M-359.9 494L-290.9 516.9M2037.2 1289.3L2539.1 1455.8M1210.9 360.6L1195.3 381.2M1195.3 381.2L1177.9 404.4M384.5 1455.8L83.7 1854.6M83.7 1854.6L-443.4 2553.2M-505.7 533.4L-438.3 560.1M1669.4 1395.7L2166.6 1592.8M1302.8 394.8L1291.4 419.6M716.4 1671.5L464.9 2219M-612.2 611.1L-540.6 646.4M1235.6 1521.3L1716.9 1758.3M1716.9 1758.3L2375.3 2082.6M1418.1 409.3L1413.7 436.1M1413.7 436.1L1408.8 466.5M1235.6 1521.3L1163.3 1962M1163.3 1962L1032.1 2761M-820.8 672.3L-754.8 715.1M-754.8 715.1L-679.9 763.8M716.4 1671.5L1163.3 1962M1163.3 1962L1797.6 2374.4M1546 453.8L1550.3 486.9M1550.3 486.9L1555.3 525M1669.4 1395.7L1716.9 1758.3M1716.9 1758.3L1797.6 2374.4M-955.4 861.5L-880.6 933M-880.6 933L-792.3 1017.5M-792.3 1017.5L-686.5 1118.6M-396.5 1395.7L-190.2 1592.8M-190.2 1592.8L83.7 1854.6M83.7 1854.6L464.9 2219M464.9 2219L1032.1 2761M1704.6 509.1L1722.5 550.9M1722.5 550.9L1743.5 600.2M1743.5 600.2L1768.6 659.1M1949.2 1082.7L2037.2 1289.3M2037.2 1289.3L2166.6 1592.8M2166.6 1592.8L2375.3 2082.6M-1194.8 1197.9L-1115.8 1340.4M-1115.8 1340.4L-1015.5 1521.3M-1015.5 1521.3L-884.1 1758.3M-884.1 1758.3L-704.3 2082.6M1946.4 634.2L1994 700.3M1994 700.3L2052.7 781.6M2052.7 781.6L2126.7 884.1M2126.7 884.1L2222.8 1017.5M2222.8 1017.5L2353 1197.9M2353 1197.9L2539.1 1455.8" stroke="#213858" stroke-opacity="0.1" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M829.7 335.2L912.6 345.6M912.6 345.6L1000.9 356.7M566 322.1L637.9 331.8M637.9 331.8L714.2 342.1M714.2 342.1L795.2 352.9M795.2 352.9L881.6 364.5M973.7 376.9L1072.2 390.2M1072.2 390.2L1177.9 404.4M1177.9 404.4L1291.4 419.6M268.4 352.9L201 372.7M201 372.7L125.7 394.8M125.7 394.8L41 419.6M41 419.6L-55 447.7M-55 447.7L-164.5 479.9M-164.5 479.9L-290.9 516.9M449.9 328.5L519.7 338.6M519.7 338.6L593.9 349.2M1278.5 447.7L1408.8 466.5M449.9 328.5L396.6 345.6M396.6 345.6L337.6 364.5M-215.3 542L-363.8 589.6M-363.8 589.6L-540.6 646.4M329.1 335.2L396.6 345.6M396.6 345.6L468.5 356.7M1403 501.4L1555.3 525M566 322.1L519.7 338.6M519.7 338.6L468.5 356.7M-281 622.4L-460.2 686M-460.2 686L-679.9 763.8M268.4 352.9L337.6 364.5M1396.4 542L1561.1 569.6M1561.1 569.6L1743.5 600.2M637.9 331.8L593.9 349.2M-369.5 730.7L-594.1 819.6M134.7 360.6L201 372.7M201 372.7L271.9 385.7M1568.1 622.4L1768.6 659.1M751.5 325.3L714.2 342.1M-494.9 884.1L-792.3 1017.5M58.2 381.2L125.7 394.8M1576.4 686L1799.1 730.7M829.7 335.2L795.2 352.9M-378.8 959.6L-686.5 1118.6M-27.5 404.4L41 419.6M1586.6 763.8L1837 819.6M912.6 345.6L881.6 364.5M-241.1 1049.1L-557.4 1241.9M-124.1 430.4L-55 447.7M1599.4 861.5L1885.4 933M1000.9 356.7L973.7 376.9M-75.3 1156.9L-396.5 1395.7M-234 460.1L-164.5 479.9M-164.5 479.9L-88.9 501.4M1615.9 987.7L1949.2 1082.7M1094.9 368.6L1072.2 390.2M128.4 1289.3L-190.2 1592.8M-290.9 516.9L-215.3 542M1313.1 1049.1L1638.1 1156.9M1638.1 1156.9L2037.2 1289.3M1177.9 404.4L1158.2 430.4M579.1 1197.9L384.5 1455.8M-438.3 560.1L-363.8 589.6M-363.8 589.6L-281 622.4M1281.5 1241.9L1669.4 1395.7M1291.4 419.6L1278.5 447.7M868.5 1340.4L716.4 1671.5M-540.6 646.4L-460.2 686M-460.2 686L-369.5 730.7M868.5 1340.4L1235.6 1521.3M1408.8 466.5L1403 501.4M1281.5 1241.9L1235.6 1521.3M-679.9 763.8L-594.1 819.6M-594.1 819.6L-494.9 884.1M-494.9 884.1L-378.8 959.6M-378.8 959.6L-241.1 1049.1M-75.3 1156.9L128.4 1289.3M128.4 1289.3L384.5 1455.8M384.5 1455.8L716.4 1671.5M1555.3 525L1561.1 569.6M1561.1 569.6L1568.1 622.4M1615.9 987.7L1638.1 1156.9M1638.1 1156.9L1669.4 1395.7M-686.5 1118.6L-557.4 1241.9M-557.4 1241.9L-396.5 1395.7M1768.6 659.1L1799.1 730.7M1799.1 730.7L1837 819.6M1837 819.6L1885.4 933M1885.4 933L1949.2 1082.7" stroke="#213858" stroke-opacity="0.2" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M881.6 364.5L973.7 376.9M593.9 349.2L672.8 360.6M672.8 360.6L757 372.7M943.3 399.5L1046.8 414.4M1046.8 414.4L1158.2 430.4M1158.2 430.4L1278.5 447.7M337.6 364.5L271.9 385.7M271.9 385.7L198.1 409.3M198.1 409.3L114.8 436.1M114.8 436.1L20 466.5M20 466.5L-88.9 501.4M-88.9 501.4L-215.3 542M468.5 356.7L545 368.6M1135.8 460.1L1263.7 479.9M1263.7 479.9L1403 501.4M468.5 356.7L411.5 376.9M-132.1 569.6L-281 622.4M337.6 364.5L411.5 376.9M1246.7 516.9L1396.4 542M593.9 349.2L545 368.6M-188.7 659.1L-369.5 730.7M271.9 385.7L347.8 399.5M1388.5 589.6L1568.1 622.4M714.2 342.1L672.8 360.6M-266.2 781.6L-494.9 884.1M125.7 394.8L198.1 409.3M1379.2 646.4L1576.4 686M795.2 352.9L757 372.7M-147.4 840L-378.8 959.6M41 419.6L114.8 436.1M1367.9 715.1L1586.6 763.8M881.6 364.5L846.9 385.7M-9.6 907.9L-241.1 1049.1M-55 447.7L20 466.5M1354 800.1L1599.4 861.5M973.7 376.9L943.3 399.5M152.3 987.7L-75.3 1156.9M-88.9 501.4L-6.2 525M1336.3 907.9L1615.9 987.7M1072.2 390.2L1046.8 414.4M345.3 1082.7L128.4 1289.3M-215.3 542L-132.1 569.6M1043.4 959.6L1313.1 1049.1M1158.2 430.4L1135.8 460.1M715.3 1017.5L579.1 1197.9M-281 622.4L-188.7 659.1M715.3 1017.5L970.3 1118.6M970.3 1118.6L1281.5 1241.9M1278.5 447.7L1263.7 479.9M1263.7 479.9L1246.7 516.9M1043.4 959.6L970.3 1118.6M970.3 1118.6L868.5 1340.4M-369.5 730.7L-266.2 781.6M-266.2 781.6L-147.4 840M152.3 987.7L345.3 1082.7M345.3 1082.7L579.1 1197.9M579.1 1197.9L868.5 1340.4M1403 501.4L1396.4 542M1396.4 542L1388.5 589.6M1336.3 907.9L1313.1 1049.1M1313.1 1049.1L1281.5 1241.9M-241.1 1049.1L-75.3 1156.9M1568.1 622.4L1576.4 686M1576.4 686L1586.6 763.8M1586.6 763.8L1599.4 861.5M1599.4 861.5L1615.9 987.7" stroke="#213858" stroke-opacity="0.3" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M757 372.7L846.9 385.7M846.9 385.7L943.3 399.5M545 368.6L626.8 381.2M626.8 381.2L714.2 394.8M1018 441.8L1135.8 460.1M411.5 376.9L347.8 399.5M347.8 399.5L276 425M276 425L194.6 453.8M194.6 453.8L101.4 486.9M101.4 486.9L-6.2 525M-6.2 525L-132.1 569.6M411.5 376.9L490.5 390.2M1110.2 494L1246.7 516.9M545 368.6L490.5 390.2M-39.9 600.2L-188.7 659.1M1226.9 560.1L1388.5 589.6M672.8 360.6L626.8 381.2M-84.8 700.3L-266.2 781.6M198.1 409.3L276 425M1203.4 611.1L1379.2 646.4M757 372.7L714.2 394.8M32.8 746.9L-147.4 840M114.8 436.1L194.6 453.8M1175.4 672.3L1367.9 715.1M846.9 385.7L808.1 409.3M167.2 800.1L-9.6 907.9M20 466.5L101.4 486.9M1141.1 746.9L1354 800.1M943.3 399.5L909.1 425M322 861.5L152.3 987.7M1098.3 840L1336.3 907.9M1046.8 414.4L1018 441.8M502.4 933L345.3 1082.7M-132.1 569.6L-39.9 600.2M815.9 884.1L1043.4 959.6M1135.8 460.1L1110.2 494M815.9 884.1L715.3 1017.5M-188.7 659.1L-84.8 700.3M-84.8 700.3L32.8 746.9M502.4 933L715.3 1017.5M1246.7 516.9L1226.9 560.1M1098.3 840L1043.4 959.6M-147.4 840L-9.6 907.9M-9.6 907.9L152.3 987.7M1388.5 589.6L1379.2 646.4M1379.2 646.4L1367.9 715.1M1367.9 715.1L1354 800.1M1354 800.1L1336.3 907.9" stroke="#213858" stroke-opacity="0.4" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M714.2 394.8L808.1 409.3M808.1 409.3L909.1 425M909.1 425L1018 441.8M490.5 390.2L575.2 404.4M575.2 404.4L666.2 419.6M985.2 473.1L1110.2 494M490.5 390.2L429.3 414.4M429.3 414.4L360 441.8M190.2 509.1L84.5 550.9M84.5 550.9L-39.9 600.2M347.8 399.5L429.3 414.4M1080.5 533.4L1226.9 560.1M626.8 381.2L575.2 404.4M62.6 634.2L-84.8 700.3M276 425L360 441.8M1045.8 579.5L1203.4 611.1M714.2 394.8L666.2 419.6M177.3 672.3L32.8 746.9M194.6 453.8L281.1 473.1M808.1 409.3L764.3 436.1M306.6 715.1L167.2 800.1M101.4 486.9L190.2 509.1M954.6 700.3L1141.1 746.9M909.1 425L870.3 453.8M453.3 763.8L322 861.5M-6.2 525L84.5 550.9M893.3 781.6L1098.3 840M1018 441.8L985.2 473.1M621.5 819.6L502.4 933M-39.9 600.2L62.6 634.2M62.6 634.2L177.3 672.3M621.5 819.6L815.9 884.1M1110.2 494L1080.5 533.4M893.3 781.6L815.9 884.1M32.8 746.9L167.2 800.1M167.2 800.1L322 861.5M322 861.5L502.4 933M1226.9 560.1L1203.4 611.1M1203.4 611.1L1175.4 672.3M1175.4 672.3L1141.1 746.9M1141.1 746.9L1098.3 840" stroke="#213858" stroke-opacity="0.5" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M666.2 419.6L764.3 436.1M764.3 436.1L870.3 453.8M870.3 453.8L985.2 473.1M360 441.8L281.1 473.1M281.1 473.1L190.2 509.1M429.3 414.4L517 430.4M517 430.4L611.8 447.7M947.4 509.1L1080.5 533.4M575.2 404.4L517 430.4M517 430.4L450.9 460.1M287.4 533.4L184.6 579.5M184.6 579.5L62.6 634.2M360 441.8L450.9 460.1M666.2 419.6L611.8 447.7M295.6 611.1L177.3 672.3M281.1 473.1L375.2 494M1004.5 634.2L1175.4 672.3M190.2 509.1L287.4 533.4M870.3 453.8L825.9 486.9M558.1 686L453.3 763.8M84.5 550.9L184.6 579.5M184.6 579.5L295.6 611.1M714.8 730.7L893.3 781.6M985.2 473.1L947.4 509.1M714.8 730.7L621.5 819.6M177.3 672.3L306.6 715.1M306.6 715.1L453.3 763.8M453.3 763.8L621.5 819.6M1080.5 533.4L1045.8 579.5M1045.8 579.5L1004.5 634.2M1004.5 634.2L954.6 700.3M954.6 700.3L893.3 781.6" stroke="#213858" stroke-opacity="0.6" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M611.8 447.7L714.4 466.5M714.4 466.5L825.9 486.9M825.9 486.9L947.4 509.1M450.9 460.1L375.2 494M375.2 494L287.4 533.4M450.9 460.1L549.6 479.9M903.5 550.9L1045.8 579.5M611.8 447.7L549.6 479.9M394.3 560.1L295.6 611.1M851.8 600.2L1004.5 634.2M764.3 436.1L714.4 466.5M419.3 646.4L306.6 715.1M287.4 533.4L394.3 560.1M790 659.1L954.6 700.3M295.6 611.1L419.3 646.4M419.3 646.4L558.1 686M558.1 686L714.8 730.7M947.4 509.1L903.5 550.9M903.5 550.9L851.8 600.2M851.8 600.2L790 659.1M790 659.1L714.8 730.7" stroke="#213858" stroke-opacity="0.7" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M549.6 479.9L657 501.4M774.5 525L903.5 550.9M549.6 479.9L477.9 516.9M477.9 516.9L394.3 560.1M375.2 494L477.9 516.9M714.5 569.6L851.8 600.2M714.4 466.5L657 501.4M512.4 589.6L419.3 646.4M394.3 560.1L512.4 589.6M643.5 622.4L790 659.1M825.9 486.9L774.5 525M643.5 622.4L558.1 686" stroke="#213858" stroke-opacity="0.8" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M657 501.4L774.5 525M477.9 516.9L590.5 542M657 501.4L590.5 542M590.5 542L512.4 589.6M512.4 589.6L643.5 622.4M774.5 525L714.5 569.6M714.5 569.6L643.5 622.4" stroke="#213858" stroke-opacity="0.9" stroke-width="1.1" fill="none" stroke-linecap="round"/><g stroke-linejoin="round" stroke-linecap="round"><radialGradient id="drlzh-robot-1-shadow"><stop offset="0" stop-color="#04060B" stop-opacity="1"/><stop offset="0.4" stop-color="#04060B" stop-opacity="0.97"/><stop offset="0.6" stop-color="#04060B" stop-opacity="0.82"/><stop offset="0.76" stop-color="#04060B" stop-opacity="0.5"/><stop offset="0.88" stop-color="#04060B" stop-opacity="0.2"/><stop offset="1" stop-color="#04060B" stop-opacity="0"/></radialGradient><circle r="1" transform="matrix(205.41 45.75 -72.92 44.46 596.12 545.71)" fill="url(#drlzh-robot-1-shadow)"/><polyline points="569.5,537.3 612,546.8" fill="none" stroke="#F4F1EA" stroke-width="1.4"/><polyline points="603.3,534.2 577.4,550" fill="none" stroke="#F4F1EA" stroke-width="1.4"/><polygon points="539.1,279 542.7,279.8 546.2,281.2 549.4,283.2 552.1,285.6 554.4,288.6 556.2,291.9 557.3,295.4 557.9,299.1 557.7,302.8 556.9,306.5 555.5,309.9 553.5,313.1 551,315.8 548,318.1 544.7,319.8 541.2,321 537.5,321.4 533.7,321.3 490.2,315.3 486.6,314.5 483.3,313.1 480.2,311.2 477.6,308.7 475.4,305.9 473.7,302.7 472.6,299.2 472.1,295.6 472.2,292 473,288.5 474.4,285.1 476.3,282 478.7,279.4 481.6,277.1 484.8,275.4 488.2,274.3 491.8,273.8 495.4,273.9" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polygon points="533,475.8 533.8,477.6 534.3,479.4 534.5,481.4 534.3,483.3 533.8,485.2 533,486.9 531.9,488.5 530.6,489.9 529,491 527.2,491.8 525.4,492.3 523.4,492.5 521.5,492.3 519.6,491.9 517.9,491 516.3,489.9 514.9,488.6 513.8,487 458.3,391.6 457.5,389.9 457,388 456.8,386.1 457,384.2 457.5,382.3 458.3,380.6 459.4,379 460.8,377.6 462.3,376.5 464.1,375.7 465.9,375.2 467.8,375 469.8,375.2 471.6,375.7 473.4,376.5 474.9,377.6 476.3,378.9 477.4,380.5" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polyline points="494,408.9 493.5,408.9 492.8,409.2 491.6,409.6 490.3,410.2 488.6,411 486.9,411.9 485,412.9 483.1,414 481.2,415.2 479.5,416.2 478,417.3 476.7,418.2 475.8,419 475.1,419.6 474.9,420" fill="none" stroke="#8793AB" stroke-width="0.8"/><polyline points="516.2,447.1 515.8,447.1 515.1,447.4 514,447.9 512.6,448.5 511,449.4 509.2,450.3 507.4,451.4 505.5,452.5 503.6,453.6 501.9,454.7 500.3,455.7 499,456.5 498,457.3 497.4,457.8 497.1,458.2" fill="none" stroke="#8793AB" stroke-width="0.8"/><polygon points="481.7,395.3 479.9,397.5 477.7,399.4 475.2,400.9 472.6,402 469.8,402.5 466.9,402.6 464,402.2 461.3,401.3 458.8,399.9 456.5,398.1 454.6,396 453.1,393.5 452,390.9 451.4,388.1 451.3,385.2 451.7,382.4 452.6,379.6 454,377.1 506.2,296.4 508,294.1 510.3,292 512.8,290.4 515.6,289.3 518.6,288.7 521.6,288.6 524.6,289 527.5,290 530.1,291.4 532.5,293.3 534.5,295.5 536.1,298.1 537.2,300.9 537.8,303.9 537.9,306.9 537.4,309.9 536.5,312.7 535,315.4" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polyline points="517.6,341.1 515.9,342 513.8,342.5 511.3,342.5 508.6,342 505.7,341.1 502.7,339.8 499.8,338.1 497,336.1 494.6,333.9 492.5,331.6 490.9,329.3 489.8,327 489.3,324.8 489.4,322.9 490,321.3" fill="none" stroke="#8793AB" stroke-width="0.8"/><polyline points="496.2,373.1 494.6,374 492.5,374.5 490,374.6 487.2,374.2 484.3,373.3 481.4,372 478.5,370.4 475.8,368.4 473.4,366.3 471.4,364 469.8,361.6 468.8,359.3 468.3,357.2 468.4,355.2 469.1,353.6" fill="none" stroke="#8793AB" stroke-width="0.8"/><polygon points="538.5,481.4 538.3,484 537.6,486.6 536.5,489 535,491.1 533.1,493 531,494.5 528.6,495.6 526,496.3 523.4,496.5 520.8,496.3 518.2,495.6 515.8,494.5 513.7,493 511.8,491.1 510.3,489 509.2,486.6 508.5,484 508.3,481.4 508.5,478.8 509.2,476.2 510.3,473.8 511.8,471.7 513.7,469.8 515.8,468.3 518.2,467.2 520.8,466.5 523.4,466.3 526,466.5 528.6,467.2 531,468.3 533.1,469.8 535,471.7 536.5,473.8 537.6,476.2 538.3,478.8" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polygon points="784.2,307.9 788.2,308.8 792.1,310.3 795.5,312.5 798.6,315.2 801.1,318.5 803.1,322.1 804.3,326 804.9,330.1 804.7,334.2 803.9,338.2 802.3,342 800.1,345.5 797.3,348.5 794.1,351 790.4,352.9 786.5,354.1 782.4,354.7 778.3,354.5 725.5,347.3 721.6,346.4 717.9,344.9 714.6,342.7 711.6,340 709.2,336.9 707.4,333.4 706.2,329.6 705.6,325.6 705.8,321.6 706.6,317.7 708.1,314.1 710.2,310.7 712.9,307.7 716,305.3 719.6,303.4 723.3,302.1 727.3,301.6 731.3,301.7" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polygon points="763.7,522 764.7,523.9 765.2,525.9 765.4,528 765.3,530.2 764.8,532.2 763.9,534.2 762.7,535.9 761.2,537.4 759.5,538.7 757.6,539.6 755.5,540.2 753.4,540.4 751.3,540.2 749.2,539.7 747.3,538.8 745.6,537.6 744,536.1 742.8,534.4 680.6,429.6 679.7,427.7 679.1,425.7 678.9,423.6 679.1,421.5 679.6,419.5 680.5,417.5 681.7,415.8 683.1,414.3 684.9,413.1 686.8,412.1 688.8,411.6 690.9,411.4 693,411.5 695,412 696.9,412.9 698.7,414.1 700.2,415.6 701.4,417.3" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polyline points="720,448.6 719.5,448.9 718.6,449.5 717.3,450.2 715.8,451.1 714,452.2 712.1,453.3 710,454.5 708,455.7 706,456.9 704.1,458 702.5,459 701.1,459.8 700.1,460.4 699.4,460.7 699.2,460.9" fill="none" stroke="#8793AB" stroke-width="0.8"/><polyline points="744.9,490.6 744.5,491 743.6,491.6 742.4,492.3 740.9,493.3 739.1,494.4 737.2,495.6 735.1,496.8 733.1,498 731.1,499.1 729.2,500.2 727.5,501.1 726.1,501.9 725.1,502.4 724.4,502.7 724,502.8" fill="none" stroke="#8793AB" stroke-width="0.8"/><polygon points="705.2,434.8 703,437.1 700.5,438.9 697.7,440.3 694.7,441.2 691.5,441.6 688.4,441.4 685.3,440.7 682.4,439.4 679.8,437.7 677.5,435.6 675.6,433 674.2,430.2 673.3,427.2 672.9,424.1 673.1,420.9 673.8,417.9 675,415 676.7,412.3 744.3,325.2 746.6,322.8 749.2,320.8 752.2,319.3 755.4,318.3 758.7,317.9 762,318.1 765.2,318.8 768.3,320.1 771,321.9 773.5,324.2 775.5,326.9 776.9,329.9 777.9,333 778.3,336.4 778.1,339.7 777.3,342.9 776,345.9 774.1,348.7" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polyline points="751.6,376.3 749.8,376.9 747.5,377 744.8,376.5 741.9,375.5 738.9,374.1 735.8,372.3 732.7,370.1 730,367.7 727.5,365.1 725.4,362.5 723.9,359.9 722.9,357.5 722.5,355.3 722.7,353.5" fill="none" stroke="#8793AB" stroke-width="0.8"/><polyline points="724,410.9 722.1,411.5 719.8,411.6 717.2,411.2 714.3,410.3 711.3,408.9 708.2,407.1 705.2,405 702.5,402.6 700.1,400.1 698.1,397.4 696.6,394.9 695.7,392.4 695.4,390.2 695.6,388.3" fill="none" stroke="#8793AB" stroke-width="0.8"/><polygon points="769.9,528.2 769.6,531.1 768.9,533.9 767.6,536.5 766,538.9 763.9,540.9 761.6,542.6 758.9,543.8 756.2,544.5 753.3,544.8 750.4,544.5 747.6,543.8 745,542.6 742.6,540.9 740.6,538.9 738.9,536.5 737.7,533.9 736.9,531.1 736.7,528.2 736.9,525.3 737.7,522.5 738.9,519.9 740.6,517.5 742.6,515.5 745,513.8 747.6,512.6 750.4,511.9 753.3,511.6 756.2,511.9 758.9,512.6 761.6,513.8 763.9,515.5 766,517.5 767.6,519.9 768.9,522.5 769.6,525.3" fill="#080C16" stroke="#8793AB" stroke-width="1.4"/><polygon points="780.7,354 755.8,274.8 701.5,295.5 709.6,390.1" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="496.4,247.1 430.7,263.8 701.5,295.5 755.8,274.8" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="405.3,343.4 709.6,390.1 701.5,295.5 430.7,263.8" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polyline points="513.3,251.8 698.5,271.7 655.9,286.6 464.7,264.5 513.3,251.8" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polygon points="791,348.7 783.1,302.1 745,318.7 747.2,370.9" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="768.6,300.4 730,316.8 745,318.7 783.1,302.1" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="718.5,366.8 747.2,370.9 745,318.7 730,316.8" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="453.3,304.8 457.3,305.7 461,307.3 464.4,309.5 467.4,312.3 469.9,315.5 471.7,319.1 472.9,323 473.4,327.1 473.2,331.1 472.3,335.1 470.7,338.8 468.4,342.3 465.6,345.2 462.4,347.6 458.7,349.5 454.8,350.6 450.8,351.1 446.7,350.8 401,343.8 397.1,342.8 393.5,341.2 390.2,339.1 387.4,336.4 385,333.2 383.3,329.7 382.1,325.9 381.7,322 381.9,318 382.8,314.2 384.3,310.6 386.5,307.3 389.2,304.4 392.3,302 395.8,300.2 399.6,299 403.5,298.5 407.4,298.7" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="437.8,523.8 438.7,525.8 439.2,527.8 439.4,529.9 439.2,532.1 438.7,534.1 437.8,536 436.5,537.8 435,539.3 433.3,540.5 431.4,541.4 429.3,541.9 427.2,542.1 425,541.9 423,541.4 421.1,540.5 419.3,539.3 417.8,537.7 416.6,536 356.2,430.9 355.3,428.9 354.8,426.9 354.6,424.8 354.8,422.7 355.4,420.6 356.3,418.7 357.5,417 359,415.5 360.7,414.3 362.6,413.4 364.7,412.9 366.8,412.7 368.9,412.9 370.9,413.4 372.8,414.3 374.6,415.5 376.1,417 377.3,418.8" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polyline points="395.3,450 394.6,450.1 393.6,450.4 392.2,450.9 390.6,451.7 388.7,452.6 386.6,453.6 384.5,454.8 382.4,456 380.4,457.2 378.6,458.4 377,459.5 375.7,460.5 374.8,461.3 374.2,461.9 374.1,462.2" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polyline points="419.5,492.1 418.9,492.2 417.9,492.6 416.5,493.2 414.9,493.9 413,494.9 411,496 408.9,497.2 406.8,498.4 404.8,499.6 402.9,500.8 401.3,501.8 400,502.8 399,503.5 398.4,504 398.3,504.4" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polygon points="382.2,434.5 380.3,437 377.9,439.2 375.3,440.9 372.4,442.1 369.3,442.8 366.2,443 363,442.6 360,441.7 357.2,440.3 354.7,438.4 352.5,436.1 350.7,433.5 349.5,430.6 348.7,427.5 348.6,424.4 348.9,421.2 349.8,418.2 351.2,415.4 404.1,328.1 406.1,325.4 408.5,323.1 411.3,321.3 414.3,319.9 417.6,319.2 420.9,319 424.2,319.3 427.4,320.3 430.4,321.8 433.1,323.8 435.3,326.2 437.2,329 438.5,332.1 439.2,335.3 439.4,338.7 439,342 438,345.2 436.5,348.1" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polyline points="419.7,375 418.2,376.5 416.2,377.6 413.7,378.2 410.7,378.2 407.5,377.8 404.2,376.8 400.8,375.4 397.5,373.5 394.5,371.4 391.8,368.9 389.6,366.4 388,363.7 387,361.1 386.6,358.7 386.9,356.5" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polyline points="398,409.5 396.5,411.1 394.5,412.2 391.9,412.8 389,413 385.9,412.6 382.5,411.7 379.2,410.3 376,408.5 373,406.4 370.4,404 368.2,401.4 366.7,398.8 365.7,396.2 365.3,393.7 365.7,391.5" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polygon points="443.8,529.9 443.6,532.8 442.8,535.6 441.6,538.2 440,540.6 437.9,542.7 435.5,544.3 432.9,545.6 430.1,546.3 427.2,546.6 424.3,546.3 421.5,545.6 418.9,544.3 416.5,542.7 414.4,540.6 412.8,538.2 411.5,535.6 410.8,532.8 410.5,529.9 410.8,527 411.5,524.2 412.8,521.6 414.4,519.2 416.5,517.2 418.9,515.5 421.5,514.3 424.3,513.5 427.2,513.3 430.1,513.5 432.9,514.3 435.5,515.5 437.9,517.2 440,519.2 441.6,521.6 442.8,524.2 443.6,527" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="713.6,339.6 718,340.6 722.2,342.3 726,344.8 729.3,347.8 732,351.5 734.1,355.5 735.4,359.8 736,364.3 735.7,368.8 734.7,373.2 732.9,377.4 730.4,381.2 727.3,384.5 723.7,387.2 719.6,389.2 715.3,390.5 710.8,391 706.2,390.7 649.8,382 645.5,381 641.5,379.2 637.9,376.8 634.7,373.8 632.1,370.3 630.1,366.4 628.9,362.2 628.4,357.8 628.6,353.5 629.6,349.2 631.3,345.2 633.7,341.5 636.7,338.3 640.2,335.7 644.1,333.7 648.2,332.4 652.6,331.8 656.9,332" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polygon points="683.9,580.2 684.9,582.4 685.5,584.6 685.7,587 685.5,589.3 684.9,591.6 684,593.8 682.6,595.7 681,597.4 679.1,598.7 676.9,599.8 674.6,600.4 672.3,600.6 670,600.4 667.7,599.8 665.5,598.8 663.6,597.5 661.9,595.8 660.5,593.9 592.1,477.2 591.1,475.1 590.5,472.8 590.2,470.5 590.4,468.2 591,465.9 592,463.8 593.3,461.9 595,460.2 596.9,458.8 599,457.8 601.2,457.2 603.6,457 605.9,457.2 608.2,457.8 610.3,458.7 612.2,460.1 613.9,461.7 615.3,463.6" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polyline points="635.7,498.4 635.5,498.6 634.7,499 633.6,499.7 632.1,500.5 630.3,501.6 628.3,502.8 626.1,504.1 623.8,505.5 621.5,506.8 619.3,508.1 617.3,509.3 615.6,510.3 614.3,511.1 613.3,511.7 612.7,512" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polyline points="663.2,545.1 662.9,545.3 662.3,545.8 661.2,546.6 659.8,547.5 658,548.6 655.9,549.9 653.7,551.2 651.4,552.6 649.2,553.9 647,555.2 645,556.3 643.2,557.3 641.8,558 640.7,558.5 640.1,558.8" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polygon points="619.6,482.8 617.2,485.3 614.5,487.4 611.4,489.1 608,490.1 604.6,490.6 601.1,490.4 597.7,489.7 594.4,488.3 591.5,486.5 588.9,484.1 586.8,481.3 585.1,478.3 584,474.9 583.6,471.5 583.7,468 584.4,464.6 585.7,461.3 587.5,458.4 658.4,363.5 660.9,360.8 663.8,358.5 667.1,356.7 670.6,355.6 674.3,355.1 678,355.2 681.6,356 685.1,357.4 688.2,359.4 690.9,361.9 693.2,364.8 694.9,368.1 696,371.6 696.5,375.3 696.4,379 695.5,382.6 694.1,386.1 692.1,389.2" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/><polyline points="669.4,418.5 667.8,419.8 665.5,420.5 662.8,420.6 659.7,420.2 656.3,419.2 652.8,417.7 649.3,415.6 646,413.2 642.9,410.5 640.2,407.6 638,404.6 636.5,401.7 635.5,398.9 635.3,396.4 635.7,394.2" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polyline points="640.4,455.9 638.7,457.3 636.5,458.1 633.7,458.3 630.6,457.9 627.3,457 623.8,455.5 620.4,453.6 617.1,451.2 614.1,448.5 611.5,445.6 609.4,442.6 607.9,439.7 607,436.9 606.9,434.3 607.4,432.1" fill="none" stroke="#F4F1EA" stroke-width="1.1"/><polygon points="690.6,587.1 690.4,590.3 689.5,593.4 688.2,596.3 686.3,598.9 684.1,601.2 681.4,603 678.5,604.4 675.4,605.2 672.2,605.5 669,605.2 665.9,604.4 663,603 660.4,601.2 658.1,598.9 656.2,596.3 654.9,593.4 654,590.3 653.8,587.1 654,583.9 654.9,580.8 656.2,577.9 658.1,575.2 660.4,573 663,571.1 665.9,569.8 669,568.9 672.2,568.6 675.4,568.9 678.5,569.8 681.4,571.1 684.1,573 686.3,575.2 688.2,577.9 689.5,580.8 690.4,583.9" fill="#080C16" stroke="#F4F1EA" stroke-width="1.9"/></g></svg>
     </div>
+    <div class="lamp" aria-hidden="true"><i class="lamp-horizon"></i><i class="lamp-cone"></i><i class="lamp-pool"></i></div>
+  </div>
+  <div class="hero-vignette" aria-hidden="true"></div>
+
+  <div class="hero-in wrap">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span class="t1">Deep Reinforcement Learning:</span> <span class="t2">Zero to Hero!</span></h1>
+      <p class="tagline">Write the algorithms that teach machines to act.</p>
+      <p class="lede">The most comprehensive hands-on course in deep reinforcement learning: 20
+        notebooks, from MDPs to AlphaZero, RL for language models, world models and robot policies.
+        You write the key lines of every algorithm, then train the agents yourself, most of them on a
+        laptop CPU.</p>
+      <div class="actions">
+        <a class="key key-go" href="#start">Start the course</a>
+        <a class="key" href="#trailer"><svg class="play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Watch the trailer (2 min)</a>
+      </div>
+    </div>
+
+    <div class="readout">
+      <p class="episode" id="episode-line" aria-live="polite">Episode 01</p>
+      <p class="episode-sub">A fall ends the episode.<br>This robot learns nothing from it.</p>
+    </div>
+
+    <div class="controls">
+      <div class="pushes" id="pushes" hidden>
+        <button class="key key-sm btn-push" type="button" id="push"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h9M8 4.5L11.5 8 8 11.5" /></svg>Push the robot</button>
+        <button class="key key-sm btn-push" type="button" id="push-hard"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 8h6M5 4.5L8.5 8 5 11.5M9 4.5L12.5 8 9 11.5" /></svg>Push harder</button>
+      </div>
+      <p class="caption"><span class="when-live">Drag the robot to push it. </span>It balances on a
+        few rules we wrote by hand, so however often it falls, it never gets better. The agents you
+        train in the course learn from theirs.</p>
+    </div>
+  </div>
+
+  <nav class="meter wrap" aria-label="The twenty notebooks, from zero to hero">
+    <span class="meter-end meter-zero" aria-hidden="true">Zero</span>
+    <ol class="meter-cells">
+      <li><a class="mc" href="#nb-00" style="--k:0"><span class="mc-n" aria-hidden="true">00</span><span class="mc-tip">00 Introduction</span></a></li>
+      <li><a class="mc" href="#nb-01" style="--k:1"><span class="mc-n" aria-hidden="true">01</span><span class="mc-tip">01 Markov decision processes</span></a></li>
+      <li><a class="mc" href="#nb-02" style="--k:2"><span class="mc-n" aria-hidden="true">02</span><span class="mc-tip">02 Reinforcement learning</span></a></li>
+      <li><a class="mc" href="#nb-03" style="--k:3"><span class="mc-n" aria-hidden="true">03</span><span class="mc-tip">03 Deep Q-learning</span></a></li>
+      <li><a class="mc" href="#nb-04" style="--k:4"><span class="mc-n" aria-hidden="true">04</span><span class="mc-tip">04 Policy gradient methods</span></a></li>
+      <li><a class="mc" href="#nb-05" style="--k:5"><span class="mc-n" aria-hidden="true">05</span><span class="mc-tip">05 Actor-critic methods</span></a></li>
+      <li><a class="mc" href="#nb-06" style="--k:6"><span class="mc-n" aria-hidden="true">06</span><span class="mc-tip">06 Proximal policy optimization</span></a></li>
+      <li><a class="mc" href="#nb-07" style="--k:7"><span class="mc-n" aria-hidden="true">07</span><span class="mc-tip">07 Next</span></a></li>
+      <li><a class="mc" href="#nb-08" style="--k:8"><span class="mc-n" aria-hidden="true">08</span><span class="mc-tip">08 Exploration and curiosity</span></a></li>
+      <li><a class="mc" href="#nb-09" style="--k:9"><span class="mc-n" aria-hidden="true">09</span><span class="mc-tip">09 Multi-agent RL</span></a></li>
+      <li><a class="mc" href="#nb-10" style="--k:10"><span class="mc-n" aria-hidden="true">10</span><span class="mc-tip">10 Offline RL</span></a></li>
+      <li><a class="mc hot" href="#nb-11" style="--k:11"><span class="mc-n" aria-hidden="true">11</span><span class="mc-tip">11 Monte Carlo tree search</span></a></li>
+      <li><a class="mc hot" href="#nb-12" style="--k:12"><span class="mc-n" aria-hidden="true">12</span><span class="mc-tip">12 RL for language models</span></a></li>
+      <li><a class="mc hot" href="#nb-13" style="--k:13"><span class="mc-n" aria-hidden="true">13</span><span class="mc-tip">13 Decision Transformers and Nano-VLA</span></a></li>
+      <li><a class="mc hot" href="#nb-14" style="--k:14"><span class="mc-n" aria-hidden="true">14</span><span class="mc-tip">14 Production-ready RL</span></a></li>
+      <li><a class="mc hot" href="#nb-15" style="--k:15"><span class="mc-n" aria-hidden="true">15</span><span class="mc-tip">15 Model-based RL</span></a></li>
+      <li><a class="mc hot" href="#nb-16" style="--k:16"><span class="mc-n" aria-hidden="true">16</span><span class="mc-tip">16 World models: Dreamer</span></a></li>
+      <li><a class="mc hot" href="#nb-17" style="--k:17"><span class="mc-n" aria-hidden="true">17</span><span class="mc-tip">17 Meta-RL</span></a></li>
+      <li><a class="mc hot" href="#nb-18" style="--k:18"><span class="mc-n" aria-hidden="true">18</span><span class="mc-tip">18 Generative policies</span></a></li>
+      <li><a class="mc hot" href="#nb-19" style="--k:19"><span class="mc-n" aria-hidden="true">19</span><span class="mc-tip">19 Conclusions</span></a></li>
+    </ol>
+    <span class="meter-end meter-hero" aria-hidden="true">Hero!</span>
+    <a class="meter-mini" href="#course"><span class="meter-end meter-zero" aria-hidden="true">Zero</span><span class="mm-bars" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i><i style="--k:12"></i><i style="--k:13"></i><i style="--k:14"></i><i style="--k:15"></i><i style="--k:16"></i><i style="--k:17"></i><i style="--k:18"></i><i style="--k:19"></i></span><span class="meter-end meter-hero" aria-hidden="true">Hero!</span><span class="vh">The twenty notebooks of the course</span></a>
+  </nav>
 </section>
 
-<section class="section section-live" id="live">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow"><span class="live-dot"></span> Live · training now</div>
-            <h2>An agent, learning in front of you.</h2>
-            <p class="section-lede">A tabular Q-learning agent in a tiny gridworld. No video, no slideshow — it is <em>actually training</em> in your browser right now. This is the pattern you'll build, formalize, and scale across 18 notebooks.</p>
-        </div>
-
-        <div class="gridworld-wrap">
-            <div class="gridworld-stage">
-                <canvas id="gridworld" width="440" height="440"></canvas>
-                <div class="gridworld-legend">
-                    <span><i class="sw agent"></i> agent</span>
-                    <span><i class="sw goal"></i> goal</span>
-                    <span><i class="sw wall"></i> wall</span>
-                    <span><i class="sw q"></i> Q-value</span>
-                </div>
-            </div>
-            <div class="gridworld-panel">
-                <div class="stat-row">
-                    <div class="stat"><span class="stat-label">Episode</span><span class="stat-value" id="gwEpisode">0</span></div>
-                    <div class="stat"><span class="stat-label">Steps</span><span class="stat-value" id="gwSteps">0</span></div>
-                </div>
-                <div class="stat-row">
-                    <div class="stat"><span class="stat-label">ε (exploration)</span><span class="stat-value" id="gwEpsilon">1.00</span></div>
-                    <div class="stat"><span class="stat-label">Avg reward (100 ep)</span><span class="stat-value" id="gwReward">—</span></div>
-                </div>
-                <div class="reward-box">
-                    <div class="reward-label">Reward curve</div>
-                    <canvas id="rewardCurve" width="360" height="90"></canvas>
-                </div>
-                <div class="gw-controls">
-                    <button class="btn btn-ghost btn-sm" id="gwReset">↺ Reset</button>
-                    <button class="btn btn-ghost btn-sm" id="gwSpeed">Speed ×1</button>
-                </div>
-            </div>
-        </div>
-    </div>
+<section class="band wrap" id="learned" aria-labelledby="learned-title">
+  <div class="band-head">
+    <h2 id="learned-title">These ones learned.</h2>
+    <p>Trained agents, as the solution notebooks saved them. In the course you train each of them
+      yourself, with code you wrote.</p>
+  </div>
+  <div class="clips">
+    <figure class="clip">
+      <button class="frame" type="button" aria-label="Play the clip: Pong, DQN">
+        <video muted loop playsinline preload="none" poster="clips/pong.jpg" width="320" height="420">
+          <source src="clips/pong.webm" type="video/webm">
+          <source src="clips/pong.mp4" type="video/mp4">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">03</span><b>Pong, DQN</b><span class="clip-cap">DQN plays Atari Pong from the screen, as the green paddle.</span></figcaption>
+    </figure>
+    <figure class="clip clip-light">
+      <button class="frame" type="button" aria-label="Play the clip: Acrobot, A2C">
+        <video muted loop playsinline preload="none" poster="clips/acrobot.jpg" width="320" height="320">
+          <source src="clips/acrobot.mp4" type="video/mp4">
+          <source src="clips/acrobot.webm" type="video/webm">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">05</span><b>Acrobot, A2C</b><span class="clip-cap">A2C swings the end of Acrobot above the line.</span></figcaption>
+    </figure>
+    <figure class="clip clip-light">
+      <button class="frame" type="button" aria-label="Play the clip: LunarLander, PPO">
+        <video muted loop playsinline preload="none" poster="clips/lunarlander.jpg" width="480" height="320">
+          <source src="clips/lunarlander.mp4" type="video/mp4">
+          <source src="clips/lunarlander.webm" type="video/webm">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">06</span><b>LunarLander, PPO</b><span class="clip-cap">PPO lands LunarLander, with continuous engines.</span></figcaption>
+    </figure>
+    <figure class="clip">
+      <button class="frame" type="button" aria-label="Play the clip: DoorKey, RND">
+        <video muted loop playsinline preload="none" poster="clips/doorkey.jpg" width="320" height="320">
+          <source src="clips/doorkey.webm" type="video/webm">
+          <source src="clips/doorkey.mp4" type="video/mp4">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">08</span><b>DoorKey, RND</b><span class="clip-cap">A2C with RND curiosity: the key, the door, the goal.</span></figcaption>
+    </figure>
+    <figure class="clip">
+      <button class="frame" type="button" aria-label="Play the clip: HalfCheetah, MBPO">
+        <video muted loop playsinline preload="none" poster="clips/halfcheetah.jpg" width="320" height="320">
+          <source src="clips/halfcheetah.mp4" type="video/mp4">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">15</span><b>HalfCheetah, MBPO</b><span class="clip-cap">MBPO: SAC learns from short rollouts of a learned model as well
+        as from real steps, and HalfCheetah runs.</span></figcaption>
+    </figure>
+    <figure class="clip clip-light">
+      <button class="frame" type="button" aria-label="Play the clip: Pendulum, Dreamer">
+        <video muted loop playsinline preload="none" poster="clips/pendulum.jpg" width="320" height="320">
+          <source src="clips/pendulum.mp4" type="video/mp4">
+          <source src="clips/pendulum.webm" type="video/webm">
+        </video>
+      </button>
+      <figcaption><span class="clip-n">16</span><b>Pendulum, Dreamer</b><span class="clip-cap">Dreamer swings the pendulum up, with a policy trained in its
+        world model.</span></figcaption>
+    </figure>
+  </div>
 </section>
 
-<section class="section section-companion" id="companion">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow">New · AI Companion</div>
-            <h2>A tutor that <span class="cyan">actually watches you code.</span></h2>
-            <p class="section-lede">The DRL&#8209;ZH Companion is a VS Code extension. It sees which TODO your cursor is on, notices when you're stuck, and nudges with Socratic hints — never spoilers. Prefer to talk? Flip on voice mode and have a conversation.</p>
-        </div>
-
-        <div class="companion-sim" id="companionSim">
-            <div class="vsc-chrome">
-                <div class="vsc-traffic"><span></span><span></span><span></span></div>
-                <div class="vsc-tabs">
-                    <div class="vsc-tab active">03_DQN.ipynb</div>
-                    <div class="vsc-tab muted">04_PG.ipynb</div>
-                    <div class="vsc-tab muted">05_AC.ipynb</div>
-                </div>
-                <div class="vsc-spacer"></div>
-                <div class="vsc-chrome-label">drl-zh · VS Code</div>
-            </div>
-            <div class="vsc-body">
-                <div class="vsc-sidebar">
-                    <div class="vsc-icon active" title="DRL Companion">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="2"/><circle cx="9.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 7V3"/><circle cx="12" cy="2.5" r="1"/></svg>
-                    </div>
-                    <div class="vsc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h7l2 2h9v11H3z"/></svg></div>
-                    <div class="vsc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></div>
-                    <div class="vsc-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M7 7l1.5 1.5M15.5 15.5L17 17M7 17l1.5-1.5M15.5 8.5L17 7"/></svg></div>
-                </div>
-
-                <div class="vsc-editor">
-                    <div class="vsc-cell">
-                        <div class="cell-head"><span class="cell-tag">In [3]:</span></div>
-                        <div class="cell-code">
-<pre><code><span class="c-kw">class</span> <span class="c-cls">DQN</span>(nn.Module):
-    <span class="c-kw">def</span> <span class="c-fn">__init__</span>(self, obs_dim, n_actions):
-        super().__init__()
-        <span class="c-cm"># TODO: build a 2-layer MLP that maps obs → Q-values.</span>
-        <span class="c-cm"># Hint: nn.Sequential with Linear and ReLU layers.</span>
-        self.net = <span class="c-none">None</span><span class="sim-cursor" id="simCursor"></span>
-
-    <span class="c-kw">def</span> <span class="c-fn">forward</span>(self, obs):
-        <span class="c-kw">return</span> self.net(obs)</code></pre>
-                        </div>
-                    </div>
-                    <div class="vsc-cell muted">
-                        <div class="cell-head"><span class="cell-tag">In [4]:</span></div>
-                        <div class="cell-code">
-<pre><code><span class="c-cm"># Replay buffer: uniform sampling of past transitions.</span>
-buffer = ReplayBuffer(capacity=<span class="c-num">100_000</span>)</code></pre>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="vsc-companion">
-                    <div class="comp-head">
-                        <div class="comp-title">
-                            <span class="comp-robot">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="2"/><circle cx="9.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 7V3"/><circle cx="12" cy="2.5" r="1"/></svg>
-                            </span>
-                            DRL Companion
-                        </div>
-                        <div class="comp-signals">
-                            <span class="signal" data-sig="idle">idle</span>
-                            <span class="signal" data-sig="reading">reading</span>
-                            <span class="signal" data-sig="stuck">stuck</span>
-                            <span class="signal" data-sig="drift">drift</span>
-                            <span class="signal" data-sig="flow">flow</span>
-                        </div>
-                    </div>
-                    <div class="comp-messages" id="compMessages">
-                        <div class="msg msg-sys">watching <code>03_DQN.ipynb</code> · awareness: attentive</div>
-                    </div>
-                    <div class="comp-voice">
-                        <button class="voice-toggle" id="voiceToggle" type="button">
-                            <span class="voice-dot"></span>
-                            <span class="voice-label">Voice mode: off</span>
-                        </button>
-                        <canvas class="waveform" id="waveform" width="220" height="36"></canvas>
-                    </div>
-                    <div class="comp-input">
-                        <input type="text" disabled placeholder="Ask the Companion…">
-                        <button class="btn btn-primary btn-sm" id="simPlay" type="button"><span class="sim-play-icon">▶</span> <span id="simPlayLabel">Play demo</span></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="companion-features">
-            <div class="feat">
-                <div class="feat-icon">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>
-                </div>
-                <h3>Awareness signals</h3>
-                <p>Detects <code>idle</code>, <code>stuck</code>, <code>reading</code>, <code>confusion</code>, <code>drift</code>, <code>flow</code> — and tunes when to speak up.</p>
-            </div>
-            <div class="feat">
-                <div class="feat-icon">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-                </div>
-                <h3>Voice mode</h3>
-                <p>Whisper STT + local neural TTS (Kokoro). Talk it out; it talks back. No audio leaves your machine with Kokoro.</p>
-            </div>
-            <div class="feat">
-                <div class="feat-icon">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l3 3"/></svg>
-                </div>
-                <h3>Bring your own LLM</h3>
-                <p>Groq, Gemini, OpenAI, or Anthropic. Your keys, your bill. Free tiers cover most of the course.</p>
-            </div>
-        </div>
+<section class="band wrap" id="by-you" aria-labelledby="by-you-title">
+  <div class="by-you">
+    <div class="by-you-text">
+      <h2 id="by-you-title">Line by line. By you.</h2>
+      <p>Every notebook comes twice. As an exercise, the key lines are left for you, after a
+        <code># TODO</code> that says what they do. As a solution, the notebook is complete and
+        runnable, with its results saved: check your work, or unblock yourself without leaving the
+        course.</p>
+      <p>Working with an AI coding assistant? The repository’s
+        <a href="https://github.com/alessiodm/drl-zh/blob/main/AGENTS.md"><code>AGENTS.md</code></a>
+        tells it to give hints before answers and to leave the code to you.</p>
     </div>
+    <div class="cell raised" id="cell" data-view="exercise">
+      <div class="cell-bar">
+        <p class="cell-name"><a href="https://github.com/alessiodm/drl-zh/blob/main/04_PG.ipynb">04_PG.ipynb</a>: the policy network of REINFORCE</p>
+        <button class="key key-sm" type="button" id="cell-toggle" aria-pressed="false" hidden>Show the solution</button>
+      </div>
+      <div class="cell-view ex">
+        <p class="cell-tag">Exercise</p>
+<pre><code>class PolicyNetwork(nn.Module):
+    def __init__(self, hidden_units=16):
+        super(PolicyNetwork, self).__init__()
+        <span class="todo"># TODO: Create two fully connected / linear layers, input dimension STATE_SIZE, output
+        #       dimension ACTION_SIZE, and hidden units specified in the constructor.</span>
+        self.fc1 = <mark>None</mark>
+        self.fc2 = <mark>None</mark>
+
+    def forward(self, x):
+        <span class="todo"># TODO: Use ReLU as first non-linearity, and softmax for the output layer (so that we can
+        #       interpret this as a stochastic policy across action probabilities). Hint: make sure
+        #       to choose the right dimension for the softmax! Another hint: it should be the last
+        #       dimension of the tensor (to be able to work with single and batched updates).</span>
+        <mark>pass</mark></code></pre>
+      </div>
+      <div class="cell-view sol">
+        <p class="cell-tag">Solution</p>
+<pre><code>class PolicyNetwork(nn.Module):
+    def __init__(self, hidden_units=16):
+        super(PolicyNetwork, self).__init__()
+        self.fc1 = <mark>nn.Linear(STATE_SIZE, hidden_units)</mark>
+        self.fc2 = <mark>nn.Linear(hidden_units, ACTION_SIZE)</mark>
+
+    def forward(self, x):
+        <mark>x = self.fc1(x)</mark>
+        <mark>x = F.relu(x)</mark>
+        <mark>x = self.fc2(x)</mark>
+        <mark>x = F.softmax(x, dim=-1)</mark>
+        <mark>return x</mark></code></pre>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="section section-curriculum" id="curriculum">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow">Curriculum</div>
-            <h2>18 notebooks. <span class="amber">Four acts.</span> Zero to hero.</h2>
-            <p class="section-lede">Every chapter is a notebook with <code>#&nbsp;TODO</code> blocks you fill in, and a mirrored <code>solution/</code> for when you're stuck. Progress is linear, but branches are welcome.</p>
-        </div>
+<section class="band wrap" id="course" aria-labelledby="course-title">
+  <div class="band-head">
+    <h2 id="course-title">Twenty notebooks, one map.</h2>
+    <p>The foundations are meant to be done in order. After them, pick whichever track grabs you;
+      the arrows mark the notebooks that build on each other.<span class="when-js"> Select a
+      notebook to light up everything it builds on.</span></p>
+  </div>
 
-        <div class="act">
-            <div class="act-header">
-                <div class="act-meta">
-                    <span class="act-label">Act I</span>
-                    <span class="act-count">3 notebooks</span>
-                </div>
-                <h3>Foundations</h3>
-                <p>The vocabulary of RL. Agent, environment, reward, policy, value.</p>
-            </div>
-            <div class="chapters-grid">
-                <article class="chapter-card"><div class="ch-num">00</div><h4>Introduction</h4><p>Why RL. How this course works. How to use the Companion.</p></article>
-                <article class="chapter-card"><div class="ch-num">01</div><h4>Markov Decision Processes</h4><p>The math behind decisions. Bellman, policies, value iteration.</p></article>
-                <article class="chapter-card"><div class="ch-num">02</div><h4>RL Foundations</h4><p>Agents, environments, states, actions, rewards — and Gym.</p></article>
-            </div>
-        </div>
+  <div class="map raised" id="map"></div>
 
-        <div class="act">
-            <div class="act-header">
-                <div class="act-meta">
-                    <span class="act-label">Act II</span>
-                    <span class="act-count">4 notebooks</span>
-                </div>
-                <h3>Deep RL Core</h3>
-                <p>The classics, from scratch. Value&#8209;based, policy&#8209;based, actor&#8209;critic.</p>
-            </div>
-            <div class="chapters-grid">
-                <article class="chapter-card"><div class="ch-num">03</div><h4>Deep Q-Learning</h4><p>The value-based classic that cracked Atari. Experience replay, target nets.</p></article>
-                <article class="chapter-card"><div class="ch-num">04</div><h4>Policy Gradient</h4><p>REINFORCE and descendants. Directly optimize behavior.</p></article>
-                <article class="chapter-card"><div class="ch-num">05</div><h4>Actor-Critic &amp; SAC</h4><p>Combine value and policy. Soft Actor-Critic, maximum-entropy RL.</p></article>
-                <article class="chapter-card"><div class="ch-num">06</div><h4>PPO</h4><p>The workhorse of modern RL. Clip, advantage, stability.</p></article>
-            </div>
-        </div>
+  <div class="syllabus" id="syllabus">
+    <section class="group group-found" data-track="Foundations">
+      <h3>Foundations, in order</h3>
+      <ol class="nbs">
+        <li class="nb" id="nb-00" style="--k:0" data-n="00" data-solution="none" data-short="Intro" data-needs="">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/00_Intro.ipynb"><span class="n">00</span> Introduction</a>
+          <p>Why reinforcement learning, what you will build, and what you need before you start.</p></li>
+        <li class="nb" id="nb-01" style="--k:1" data-n="01" data-short="MDPs" data-needs="00">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/01_MDP.ipynb"><span class="n">01</span> Markov decision processes</a>
+          <p>A grid world as an MDP, solved exactly with value iteration.</p></li>
+        <li class="nb" id="nb-02" style="--k:2" data-n="02" data-short="Tabular RL" data-needs="01">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/02_RL.ipynb"><span class="n">02</span> Reinforcement learning</a>
+          <p>Monte Carlo, Q-learning and SARSA learn a grid world by trial and error.</p></li>
+        <li class="nb" id="nb-03" style="--k:3" data-n="03" data-short="DQN" data-needs="02">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/03_DQN.ipynb"><span class="n">03</span> Deep Q-learning</a>
+          <p>DQN, with a replay buffer and a target network, plays Atari Pong from the screen.</p></li>
+        <li class="nb" id="nb-04" style="--k:4" data-n="04" data-short="REINFORCE" data-needs="03">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/04_PG.ipynb"><span class="n">04</span> Policy gradient methods</a>
+          <p>REINFORCE balances CartPole; then a baseline, many trajectories, normalized returns.</p></li>
+        <li class="nb" id="nb-05" style="--k:5" data-n="05" data-short="Actor-critic" data-needs="04">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/05_AC.ipynb"><span class="n">05</span> Actor-critic methods</a>
+          <p>A2C on Acrobot; DDPG, TD3 and SAC on Pendulum, with continuous actions.</p></li>
+        <li class="nb" id="nb-06" style="--k:6" data-n="06" data-short="PPO" data-needs="05">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/06_PPO.ipynb"><span class="n">06</span> Proximal policy optimization</a>
+          <p>PPO, with GAE, clipping and parallel environments, lands LunarLander.</p></li>
+        <li class="nb" id="nb-07" style="--k:7" data-n="07" data-solution="none" data-short="Next" data-needs="06">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/07_Next.ipynb"><span class="n">07</span> Next</a>
+          <p>A look back at the foundations, and a map of the tracks ahead.</p></li>
+      </ol>
+    </section>
 
-        <div class="act">
-            <div class="act-header">
-                <div class="act-meta">
-                    <span class="act-label">Act III</span>
-                    <span class="act-count">5 notebooks</span>
-                </div>
-                <h3>Advanced</h3>
-                <p>Beyond single&#8209;agent, single&#8209;task. Where RL gets interesting.</p>
-            </div>
-            <div class="chapters-grid">
-                <article class="chapter-card"><div class="ch-num">07</div><h4>Bridge to Advanced</h4><p>A map of the frontier. Where each branch leads and why.</p></article>
-                <article class="chapter-card"><div class="ch-num">08</div><h4>Exploration &amp; Curiosity</h4><p>Sparse rewards, intrinsic motivation, RND, ICM.</p></article>
-                <article class="chapter-card"><div class="ch-num">09</div><h4>Multi-Agent RL</h4><p>Cooperation, competition, CTDE, self-play.</p></article>
-                <article class="chapter-card"><div class="ch-num">10</div><h4>Offline &amp; Imitation</h4><p>Learning from logs. From demonstrations. BC, CQL.</p></article>
-                <article class="chapter-card"><div class="ch-num">11</div><h4>MCTS &amp; AlphaZero</h4><p>Tree search meets deep nets. Self-play champions.</p></article>
-            </div>
-        </div>
+    <section class="group" data-track="Breaking the foundations’ assumptions">
+      <h3>Breaking the foundations’ assumptions</h3>
+      <ol class="nbs">
+        <li class="nb" id="nb-08" style="--k:8" data-n="08" data-short="Curiosity" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/08_EXPL.ipynb"><span class="n">08</span> Exploration and curiosity</a>
+          <p>Random Network Distillation pays an A2C agent for novelty in MiniGrid DoorKey, up to 16×16.</p></li>
+        <li class="nb" id="nb-09" style="--k:9" data-n="09" data-short="Multi-agent" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/09_MARL.ipynb"><span class="n">09</span> Multi-agent RL</a>
+          <p>MADDPG on Simple Adversary and Pistonball, then MA-PPO: one policy shared by all the pistons.</p></li>
+        <li class="nb hot" id="nb-17" style="--k:17" data-n="17" data-short="Meta-RL" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/17_META.ipynb"><span class="n">17</span> Meta-RL</a>
+          <p>RL² learns new bandits in a network’s memory; MAML adapts to a hidden goal in one gradient step.</p></li>
+      </ol>
+    </section>
 
-        <div class="act">
-            <div class="act-header">
-                <div class="act-meta">
-                    <span class="act-label">Act IV</span>
-                    <span class="act-count">7 notebooks</span>
-                </div>
-                <h3>Frontier</h3>
-                <p>Where research lives today. LLM alignment, world models, meta&#8209;learning.</p>
-            </div>
-            <div class="chapters-grid">
-                <article class="chapter-card"><div class="ch-num">12</div><h4>RLHF &amp; GRPO</h4><p>How modern LLMs get aligned. Reward heuristics, PPO-for-text, GRPO.</p></article>
-                <article class="chapter-card"><div class="ch-num">13</div><h4>Decision Transformers &amp; VLA</h4><p>RL as sequence modeling. Vision-language-action for robots.</p></article>
-                <article class="chapter-card"><div class="ch-num">14</div><h4>Productionizing RL</h4><p>Logging, eval, TensorBoard, reproducibility, pitfalls.</p></article>
-                <article class="chapter-card"><div class="ch-num">15</div><h4>Model-Based RL</h4><p>Plan inside a learned world. MBPO, PETS.</p></article>
-                <article class="chapter-card"><div class="ch-num">16</div><h4>Dreamer &amp; World Models</h4><p>Imagination-based RL. Latent dynamics, actor-critic in a dream.</p></article>
-                <article class="chapter-card"><div class="ch-num">17</div><h4>Meta-RL</h4><p>Agents that learn to learn. MAML, RL².</p></article>
-                <article class="chapter-card"><div class="ch-num">18</div><h4>Conclusion</h4><p>What you've built. Where to go next.</p></article>
-            </div>
-        </div>
-    </div>
+    <section class="group" data-track="From logged data to robot policies">
+      <h3>From logged data to robot policies</h3>
+      <ol class="nbs">
+        <li class="nb" id="nb-10" style="--k:10" data-n="10" data-short="Offline RL" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/10_OFFL.ipynb"><span class="n">10</span> Offline RL</a>
+          <p>Behavioral cloning and IQL learn MuJoCo Swimmer from logged data, never touching the environment.</p></li>
+        <li class="nb hot" id="nb-13" style="--k:13" data-n="13" data-short="Nano-VLA" data-needs="10">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/13_DTVLA.ipynb"><span class="n">13</span> Decision Transformers and Nano-VLA</a>
+          <p>A transformer plays for the return you ask for, and reads its mission in MiniGrid. <span class="after">Builds on 10.</span></p></li>
+        <li class="nb hot" id="nb-18" style="--k:18" data-n="18" data-short="Flow matching" data-needs="10 13">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/18_GENPOL.ipynb"><span class="n">18</span> Generative policies</a>
+          <p>Flow matching takes one of two good paths around a pillar, where regression averages them. <span class="after">Builds on 10 and 13.</span></p></li>
+      </ol>
+    </section>
+
+    <section class="group" data-track="Models of the world">
+      <h3>Models of the world</h3>
+      <ol class="nbs">
+        <li class="nb hot" id="nb-11" style="--k:11" data-n="11" data-short="AlphaZero" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/11_MCTS.ipynb"><span class="n">11</span> Monte Carlo tree search</a>
+          <p>MCTS from scratch, then AlphaZero self-play, on Tic-Tac-Toe and Connect4.</p></li>
+        <li class="nb hot" id="nb-15" style="--k:15" data-n="15" data-short="MBPO" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/15_MBRL.ipynb"><span class="n">15</span> Model-based RL</a>
+          <p>MBPO trains SAC on short rollouts of a learned model, and HalfCheetah runs.</p></li>
+        <li class="nb hot" id="nb-16" style="--k:16" data-n="16" data-short="Dreamer" data-needs="15">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/16_DR3AM.ipynb"><span class="n">16</span> World models: Dreamer</a>
+          <p>A latent world model of a pendulum, and a policy trained inside its imagined rollouts. <span class="after">Builds on 15.</span></p></li>
+      </ol>
+    </section>
+
+    <section class="group" data-track="RL for language models">
+      <h3>RL for language models</h3>
+      <ol class="nbs">
+        <li class="nb hot" id="nb-12" style="--k:12" data-n="12" data-short="RLHF, DPO, GRPO" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/12_LLM.ipynb"><span class="n">12</span> RL for language models</a>
+          <p>RLHF with PPO, then DPO and GRPO, tune a small language model to tell stories about animals.</p></li>
+      </ol>
+    </section>
+
+    <section class="group" data-track="From notebook to system">
+      <h3>From notebook to system</h3>
+      <ol class="nbs">
+        <li class="nb hot" id="nb-14" style="--k:14" data-n="14" data-short="Production" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/14_PROD.ipynb"><span class="n">14</span> Production-ready RL</a>
+          <p>An A2C trainer for CartPole, with TensorBoard, checkpoints, debugging, seeds, Ray and Optuna.</p></li>
+      </ol>
+    </section>
+
+    <section class="group group-end" data-track="Wrap-up">
+      <h3>Wrap-up</h3>
+      <ol class="nbs">
+        <li class="nb hot" id="nb-19" style="--k:19" data-n="19" data-solution="none" data-short="Conclusions" data-needs="07">
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/19_EOF.ipynb"><span class="n">19</span> Conclusions</a>
+          <p>Where the frontier is going: RL for reasoning, world models at scale, robot foundation models.</p></li>
+      </ol>
+    </section>
+  </div>
 </section>
 
-<section class="section section-video" id="video">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow">Trailer</div>
-            <h2>Two minutes, then you're in.</h2>
+<section class="band wrap" id="start" aria-labelledby="start-title">
+  <div class="band-head">
+    <h2 id="start-title">Start in one command.</h2>
+    <p>No clone at all: the published image has the CPU environment and the course in one (amd64
+      and arm64). Your work stays in the <code>drlzh</code> volume.</p>
+  </div>
+  <div class="start">
+    <div class="start-main">
+      <div class="term raised">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="cmd cmd-term">
+          <pre><code>docker run -d --name drlzh \
+    -p 127.0.0.1:8080:8080 \
+    -v drlzh:/home/coder/project \
+    ghcr.io/alessiodm/drl-zh</code></pre>
+          <button class="copy key key-sm" type="button" data-copy="docker run -d --name drlzh -p 127.0.0.1:8080:8080 -v drlzh:/home/coder/project ghcr.io/alessiodm/drl-zh">Copy</button>
         </div>
-        <div class="video-frame">
-            <iframe src="https://www.youtube.com/embed/kdmickVUd3c" title="Deep Reinforcement Learning: Zero to Hero! Introduction" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-    </div>
-</section>
+        <p class="term-foot">Open <code>http://localhost:8080</code> in a Chromium-based browser, then
+          <code>00_Intro.ipynb</code> to begin; the first TODOs are in <code>01_MDP.ipynb</code>.</p>
+      </div>
+      <p class="term-after">To update: <code>docker pull ghcr.io/alessiodm/drl-zh</code>, <code>docker rm -f
+        drlzh</code>, run the same command again, then <code>git pull</code> in code-server’s
+        terminal for the new notebooks.</p>
 
-<section class="section section-prereq" id="prereq">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow">Before you start</div>
-            <h2>Are you ready? <span class="cyan">Self-check.</span></h2>
-            <p class="section-lede">Tick the boxes you're comfortable with. You don't need all three — the more, the smoother.</p>
-        </div>
-        <div class="prereqs">
-            <label class="prereq">
-                <input type="checkbox" class="prereq-check">
-                <span class="prereq-box"></span>
-                <div class="prereq-text">
-                    <h3>Python proficiency</h3>
-                    <p>Classes, data structures, control flow. You read NumPy without squinting.</p>
-                </div>
-            </label>
-            <label class="prereq">
-                <input type="checkbox" class="prereq-check">
-                <span class="prereq-box"></span>
-                <div class="prereq-text">
-                    <h3>Deep learning &amp; PyTorch</h3>
-                    <p>You've trained a net. You know what <code>loss.backward()</code> does.</p>
-                </div>
-            </label>
-            <label class="prereq">
-                <input type="checkbox" class="prereq-check">
-                <span class="prereq-box"></span>
-                <div class="prereq-text">
-                    <h3>Math foundations</h3>
-                    <p>Basic calculus, linear algebra, probability. Expectation does not scare you.</p>
-                </div>
-            </label>
-        </div>
-        <div class="prereq-verdict" id="prereqVerdict">
-            <span class="verdict-icon">◦</span>
-            <span class="verdict-text">Tick what applies to you.</span>
-        </div>
-    </div>
-</section>
-
-<section class="section section-quickstart" id="quickstart">
-    <div class="container">
-        <div class="section-header">
-            <div class="section-eyebrow">Quickstart</div>
-            <h2>Three commands. <span class="amber">You're training.</span></h2>
-            <p class="section-lede">The repo ships a Docker environment with notebooks, Python, and the Companion wired up. No local setup needed beyond Docker and git.</p>
-        </div>
-        <div class="code-block">
-            <div class="code-head">
-                <span class="code-lang">bash</span>
-                <button class="code-copy" id="copyCmd" type="button">Copy</button>
-            </div>
-<pre id="codePayload"><code><span class="c-cm"># Clone, then cd into the repo</span>
-git clone https://github.com/alessiodm/drl-zh.git &amp;&amp; cd drl-zh
-
-<span class="c-cm"># (Linux/macOS) pin your UID/GID for the container</span>
-printf "UID=$(id -u)\nGID=$(id -g)\n" &gt; .env
-
-<span class="c-cm"># Build and launch. Then open http://localhost:8080</span>
+      <div class="clone">
+        <h3>Or clone the repository</h3>
+        <p>Docker gives you code-server, the notebooks, Python 3.14, the Jupyter kernel and the
+          dependencies in one reproducible workspace. Install Docker and Git, then:</p>
+        <div class="cmd">
+          <pre><code>git clone https://github.com/alessiodm/drl-zh.git &amp;&amp; cd drl-zh
+printf "UID=$(id -u)\nGID=$(id -g)\n" &gt; .env    <span class="cm"># Linux and macOS</span>
 docker compose up --build -d</code></pre>
+          <button class="copy key key-sm" type="button">Copy</button>
         </div>
-        <p class="quickstart-note">GPU? Append <code>-f docker-compose.gpu.yml</code>. Prefer a manual Python setup? See the <a href="https://github.com/alessiodm/drl-zh#readme">README</a>.</p>
+        <p>For NVIDIA GPU access:</p>
+        <div class="cmd">
+          <pre><code>docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build -d</code></pre>
+          <button class="copy key key-sm" type="button">Copy</button>
+        </div>
+        <p>For a smaller CPU-only image:</p>
+        <div class="cmd">
+          <pre><code>docker compose -f docker-compose.yml -f docker-compose.cpu.yml up --build -d</code></pre>
+          <button class="copy key key-sm" type="button">Copy</button>
+        </div>
+        <p class="clone-note">In the container, TensorBoard (<code>tensorboard --logdir=runs</code> in code-server’s
+          terminal, for <code>14_PROD</code>) is at <code>http://localhost:8080/proxy/6006/</code>.
+          Prefer a native setup? See
+          <a href="https://github.com/alessiodm/drl-zh/blob/main/MANUAL.md"><code>MANUAL.md</code></a>
+          for Python, uv, and VS Code instructions.</p>
+      </div>
     </div>
+    <aside class="prereq" aria-labelledby="prereq-title">
+      <h3 id="prereq-title">Before you start</h3>
+      <p>The notebooks teach the RL, but they assume you can read and modify real training code.
+        You should be comfortable with:</p>
+      <ul>
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 10.5l3.2 3L15 6.5"/></svg><span>Python</span></li>
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 10.5l3.2 3L15 6.5"/></svg><span>PyTorch basics</span></li>
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 10.5l3.2 3L15 6.5"/></svg><span>The usual math behind ML<span class="vh">:</span> <small>probability, statistics, linear algebra, and derivatives</small></span></li>
+      </ul>
+    </aside>
+  </div>
 </section>
 
-<section class="section section-about">
-    <div class="container narrow">
-        <blockquote class="quote">
-            <div class="quote-mark">&ldquo;</div>
-            <p>I gathered years of scattered code I'd written and shaped it into a coherent course. For this third edition, AI became a collaborator — helping polish the prose, sharpen the algorithms, and build the Companion itself.</p>
-            <footer>— Alessio Della Motta</footer>
-        </blockquote>
+<section class="band wrap" id="trailer" aria-labelledby="trailer-title">
+  <div class="voice">
+    <!-- DRAFT for the author -->
+    <blockquote>
+      <p>I gathered years of scattered code I’d written and shaped it into a coherent course. For
+        this edition, AI was a collaborator: it helped me re-read, re-run and tighten every
+        notebook.</p>
+      <footer>Alessio Della Motta, author of the course</footer>
+    </blockquote>
+    <div class="trailer">
+      <h2 id="trailer-title" class="h-small">The trailer</h2>
+      <div class="video" id="video">
+        <a class="video-poster" id="video-poster" href="https://www.youtube.com/watch?v=kdmickVUd3c">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="10" class="play-disc"/><path d="M26 20l18 12-18 12z" class="play-tri"/></svg>
+          <span>Play the trailer<small>The video loads from YouTube.</small></span>
+        </a>
+      </div>
     </div>
+  </div>
 </section>
 
-<footer class="footer">
-    <div class="container footer-inner">
-        <div class="footer-cta">
-            <h2>Ready to go from zero to hero?</h2>
-            <div class="hero-ctas">
-                <a href="https://github.com/alessiodm/drl-zh" class="btn btn-primary">View on GitHub <span class="arrow">↗</span></a>
-                <a href="#quickstart" class="btn btn-secondary">Run it locally</a>
-            </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-line">Line by line. By you.</p>
+    <div class="foot-meta">
+      <p>Deep Reinforcement Learning: Zero to Hero, version 3.5.0. MIT licensed.
+        <a href="https://github.com/alessiodm/drl-zh">The repository on GitHub</a>.</p>
+      <div class="cite">
+        <p>To cite the course:</p>
+        <div class="cmd">
+          <pre><code>@misc{dellamotta2026drlzh,
+  author = {Alessio Della Motta},
+  title  = {Deep Reinforcement Learning: Zero to Hero},
+  year   = {2026},
+  url    = {https://drlzh.ai}
+}</code></pre>
+          <button class="copy key key-sm" type="button">Copy</button>
         </div>
-        <div class="footer-meta">
-            <span>MIT licensed</span>
-            <span class="sep">·</span>
-            <span>Built with care</span>
-            <span class="sep">·</span>
-            <span>© 2026</span>
-        </div>
+      </div>
     </div>
+  </div>
 </footer>
-
-<script src="main.js"></script>
 </body>
 </html>
