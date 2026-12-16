@@ -19,8 +19,6 @@ env/
 venv/
 
 # Docker specific
-Dockerfile.cpu
-Dockerfile.gpu
 docker-compose.yml
 docker-compose.gpu.yml
 docker-compose.cpu.yml

@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dev
       # UID/GID come from the .env file (README step 2). BASE_IMAGE and
       # TORCH_VARIANT default to the GPU-capable variant; docker-compose.cpu.yml
       # overrides them for a lean CPU-only build.
@@ -23,18 +24,13 @@ services:
       # deliberately not volume-mounted so image rebuilds ship fresh
       # extension versions instead of being shadowed by a stale volume.
       - vscode-user:/home/coder/.local/share/code-server/User
-      # Mount a named volume to persist the poetry cache at runtime.
-      - poetry-cache:/home/coder/.cache/pypoetry
+      # Mount a named volume to persist the uv cache at runtime.
+      - uv-cache:/home/coder/.cache/uv
 
     # Port mappings from host to container.
+    # Host only: code-server runs without a password.
     ports:
-      - "8080:8080"
-      - "8888:8888"
-
-    # Set environment variables inside the container.
-    environment:
-      - PUID=${UID}
-      - PGID=${GID}
+      - "127.0.0.1:8080:8080"
 
     # Ensure the container has enough shared memory.
     shm_size: '2gb'
@@ -43,4 +39,4 @@ services:
 # Define the named volumes for persisting data.
 volumes:
   vscode-user:
-  poetry-cache:
+  uv-cache:

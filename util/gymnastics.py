@@ -15,7 +15,6 @@ from IPython.display import Image
 from gymnasium.wrappers import RecordVideo
 
 from pettingzoo.utils.env import AgentID, AECEnv
-from pettingzoo.classic import tictactoe_v3, connect_four_v3
 import pygame
 
 from typing import Any, Callable, List, Optional, Tuple
@@ -31,6 +30,9 @@ def init_random(env: gym.Env = None, seed=DEFAULT_RANDOM_SEED):
 
     If `env` is specified, it sets also the env random generator and return the env itself. That is
     just a convenient setup for the notebooks, even if arguably not the best structured code setup.
+    It seeds Python's `random`, NumPy, PyTorch (CPU and CUDA), the first reset of `env` and its
+    action space (one per agent in PettingZoo); a `DataLoader` or sampler with its own generator
+    needs its own seed.
     """
     random.seed(seed)
     np.random.seed(seed)
@@ -39,10 +41,11 @@ def init_random(env: gym.Env = None, seed=DEFAULT_RANDOM_SEED):
     torch.manual_seed(seed)
     if env is not None:
         env.reset(seed=seed)
-        try:  # For pettingzoo compatibility, ignore any failures
+        if hasattr(env, "possible_agents"):  # PettingZoo: one action space per agent.
+            for i, agent in enumerate(env.possible_agents):
+                env.action_space(agent).seed(seed + i)
+        else:
             env.action_space.seed(seed)
-        except:
-            pass
     return env
 
 
@@ -56,14 +59,15 @@ def epsilon_gen(eps_start=1.0, eps_decay=0.99999, eps_min=0.05):
 
 def show_gym_video_recording(name_prefix: str = "rl-video", folder: str = None):
     """Shows the recorded video of episode 0 of a gym environment."""
-    if folder == None:
+    if folder is None:
         folder = tempfile.gettempdir()
     video_file = os.path.join(folder, f"{name_prefix}-episode-0.mp4")
     video_clip = moviepy.VideoFileClip(video_file)
-    gif_file = os.path.join(tempfile.gettempdir(), "rl-video.gif")
-    video_clip.write_gif(gif_file, fps=15)
+    gif_file = os.path.join(folder, f"{name_prefix}.gif")
+    video_clip.write_gif(gif_file, fps=15, logger=None)
     video_clip.close()
-    return Image(open(gif_file, "rb").read())
+    with open(gif_file, "rb") as f:
+        return Image(f.read())
 
 
 def plot_scores(scores, rolling_window=25, ylabel="Score", xlabel="Episode #"):
@@ -78,6 +82,36 @@ def plot_scores(scores, rolling_window=25, ylabel="Score", xlabel="Episode #"):
     return plt.show()
 
 
+def plot_qvalues(game):
+    """Plots the highest Q value at each step of a game, given as a list of (highest Q value,
+    reward) pairs, with a vertical line where a point is scored (green) or lost (red)."""
+    max_q_values, rewards = zip(*game)
+    plt.figure("Q values", figsize=(10, 3))
+    plt.plot(max_q_values)
+    for t in np.flatnonzero(rewards):
+        plt.axvline(t, color="green" if rewards[t] > 0 else "red", alpha=0.5, linewidth=1)
+    plt.plot([], [], color="green", label="Point scored")  # legend entries for the vertical lines
+    plt.plot([], [], color="red", label="Point lost")
+    plt.legend(loc="lower center", ncol=2)
+    plt.ylabel("Highest Q value")
+    plt.xlabel("Time step")
+    return plt.show()
+
+
+def plot_score_logs(logs: dict, solved_score=None):
+    """Plots the average scores logged by several trainings, given as {label: [(step, score)]}."""
+    plt.figure("Score logs", figsize=(10, 3))
+    for label, log in logs.items():
+        steps, scores = zip(*log)
+        plt.plot(steps, scores, label=label)
+    if solved_score is not None:
+        plt.axhline(solved_score, color="black", linestyle=":", linewidth=1, label="Solved score")
+    plt.legend()
+    plt.ylabel("Average score")
+    plt.xlabel("Global step")
+    return plt.show()
+
+
 def gym_simulation(
     env: str | gym.Env,
     agent=None,
@@ -86,7 +120,11 @@ def gym_simulation(
     seed=DEFAULT_RANDOM_SEED,
     wrappers=None,
 ):
-    """Runs a simulation of an agent in an initialized gym environment and plays the video."""
+    """Runs a simulation of an agent in an initialized gym environment and plays the video.
+
+    It calls `init_random` with `seed`, so it also re-seeds Python's `random`, NumPy and PyTorch:
+    the code that runs after it continues from these seeds.
+    """
     if isinstance(env, str):
         sim_env = gym.make(env, render_mode="rgb_array_list", **env_kwargs)
     else:
@@ -100,16 +138,46 @@ def gym_simulation(
         for wrapper in wrappers:
             sim_env = wrapper(sim_env)
     sim_env = init_random(sim_env, seed)
-    sim_env = RecordVideo(sim_env, tempfile.gettempdir(), lambda i: i == 0)
-    state, _ = sim_env.reset(seed=seed)
-    for _ in range(max_t):
-        action = agent.act(state) if agent is not None else sim_env.action_space.sample()
-        next_state, _, terminated, truncated, _ = sim_env.step(action)
-        if terminated or truncated:
-            break
-        state = next_state
-    sim_env.close()
-    return show_gym_video_recording()
+    with tempfile.TemporaryDirectory() as temp_dir:
+        folder = os.path.join(temp_dir, "video")  # Not created yet: RecordVideo warns otherwise.
+        sim_env = RecordVideo(sim_env, folder, lambda i: i == 0)
+        state, _ = sim_env.reset(seed=seed)
+        for _ in range(max_t):
+            action = agent.act(state) if agent is not None else sim_env.action_space.sample()
+            next_state, _, terminated, truncated, _ = sim_env.step(action)
+            if terminated or truncated:
+                break
+            state = next_state
+        sim_env.close()
+        return show_gym_video_recording(folder=folder)
+
+
+def plot_pendulum_actor_critic(actor, critic, seed=DEFAULT_RANDOM_SEED, n=121):
+    """Plots a Pendulum-v1 critic's value of its actor's action and the actor's torque, over angle
+    and angular velocity, with the noise-free episode from the start that `gym_simulation` uses."""
+    theta, theta_dot = np.meshgrid(np.linspace(-np.pi, np.pi, n), np.linspace(-8, 8, n))
+    states = np.stack([np.cos(theta), np.sin(theta), theta_dot], axis=-1).reshape(-1, 3)
+    env, path = gym.make("Pendulum-v1"), []
+    obs, _ = env.reset(seed=seed)
+    with torch.no_grad():
+        states = torch.tensor(states, dtype=torch.float32, device=DEVICE)
+        values = critic(states, actor(states)).reshape(n, n).cpu().numpy()
+        actions = actor(states).reshape(n, n).cpu().numpy()
+        for _ in range(200):
+            path.append((np.arctan2(obs[1], obs[0]), obs[2]))
+            obs, *_ = env.step(actor(torch.tensor(obs, device=DEVICE)).cpu().numpy())
+    env.close()
+    path, extent = np.array(path), (-np.pi, np.pi, -8, 8)
+    _, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    titles = ["Critic: $Q(s, \\mu(s))$", "Actor: torque $\\mu(s)$"]
+    for ax, image, title, cmap in zip(axes, [values, actions], titles, ["viridis", "coolwarm"]):
+        im = ax.imshow(image, origin="lower", extent=extent, aspect="auto", cmap=cmap)
+        plt.colorbar(im, ax=ax)
+        ax.plot(path[:, 0], path[:, 1], "w.", markersize=3)
+        ax.plot(*path[0], "wo", markersize=7)
+        ax.set(title=title, xlabel="angle (0 = upright)", ylabel="angular velocity")
+    plt.tight_layout()
+    return plt.show()
 
 
 def pettingzoo_simulation(
@@ -139,9 +207,9 @@ def pettingzoo_simulation(
         if t > global_t:
             break
     sim_env.close()
-    video_file = os.path.join(tempfile.gettempdir(), "rl-video-episode-0.mp4")
-    imageio.mimsave(video_file, frames, fps=15)
-    return show_gym_video_recording()
+    with tempfile.TemporaryDirectory() as folder:
+        imageio.mimsave(os.path.join(folder, "rl-video-episode-0.mp4"), frames, fps=15)
+        return show_gym_video_recording(folder=folder)
 
 
 # Simple types for PettingZoo play methods.
@@ -173,13 +241,14 @@ def _pettingzoo_game_loop(
                     while waiting:
                         for event in pygame.event.get():
                             if event.type == pygame.QUIT:
-                                waiting = False
+                                return  # Closing the window ends the game.
                             elif event.type == pygame.MOUSEBUTTONDOWN:
                                 mouse_x, mouse_y = pygame.mouse.get_pos()
                                 action = get_action_fn(mouse_x, mouse_y)
                                 if not mask[action]:
                                     continue
                                 waiting = False
+                        pygame.time.wait(10)  # Do not keep a CPU core busy while waiting.
                 else:
                     if policy_callback is None:
                         mask = ob["action_mask"]
@@ -195,7 +264,9 @@ def _pettingzoo_game_loop(
 
 
 def pettingzoo_tictactoe_play(player: AgentID, policy_callback: PolicyCallback = None, seed=None):
-    """Play an interactive play of tic-tac-toe, against a trained policy (if specified)."""
+    """Play an interactive play of Tic-Tac-Toe, against a trained policy (if specified)."""
+    from pettingzoo.classic import tictactoe_v3
+
     env: AECEnv = tictactoe_v3.env(render_mode="human")
     env.reset(seed=seed)
 
@@ -228,7 +299,9 @@ def pettingzoo_tictactoe_play(player: AgentID, policy_callback: PolicyCallback =
 
 
 def pettingzoo_connect4_play(player: AgentID, policy_callback: PolicyCallback = None, seed=None):
-    """Play an interactive play of connect-4, against a trained policy (if specified)."""
+    """Play an interactive play of Connect4, against a trained policy (if specified)."""
+    from pettingzoo.classic import connect_four_v3
+
     env: AECEnv = connect_four_v3.env(render_mode="human")
     env.reset(seed=seed)
 
@@ -243,7 +316,7 @@ def pettingzoo_connect4_play(player: AgentID, policy_callback: PolicyCallback = 
 
 def check_grid_run(board: np.ndarray, player: int, n: int = 3) -> bool:
     """Check n-in-a-row patterns in a board for 'player'.
-    Method used to check tic-tac-toe and connect-four winning scenarios."""
+    Method used to check Tic-Tac-Toe and Connect4 winning scenarios."""
     rows, cols = board.shape
 
     # Define directions for checking: (row_delta, col_delta)
@@ -359,7 +432,6 @@ class RLHF:
         "puppy",
         "penguin",
         "cheetah",
-        "tree",
         "cub",
         "kitten",
         "chick",
@@ -402,27 +474,27 @@ class RLHF:
         "doctor",
         "friend",
         "family",
-        "Benny",
-        "Bella",
-        "Daisy",
-        "Sarah",
-        "Susie",
-        "Sally",
-        "Sophie",
-        "Lily",
-        "Lucy",
-        "Mary",
-        "Sue",
-        "Mia",
-        "Lola",
-        "Molly",
-        "Jane",
-        "Jack",
-        "Timmy",
-        "Max",
-        "Tim",
-        "Sam",
-        "Billy",
+        "benny",
+        "bella",
+        "daisy",
+        "sarah",
+        "susie",
+        "sally",
+        "sophie",
+        "lily",
+        "lucy",
+        "mary",
+        "sue",
+        "mia",
+        "lola",
+        "molly",
+        "jane",
+        "jack",
+        "timmy",
+        "max",
+        "tim",
+        "sam",
+        "billy",
     ]
 
 
@@ -453,138 +525,198 @@ def _require_minigrid_goto_object_env(env: gym.Env) -> None:
         )
 
 
-def _parse_goto_object_mission(mission: str) -> Tuple[str, str]:
-    """Typical mission: 'go to the red key' -> (color, obj_type)."""
-    toks = mission.lower().strip().split()
-    color = toks[-2]
-    obj_type = toks[-1]
-    return color, obj_type
-
-
-def _is_blocking(obj) -> bool:
-    if obj is None:
-        return False
-    t = getattr(obj, "type", None) or getattr(obj, "name", None)
-    return t in {"wall", "lava"}
-
-
-def _find_objects(env: gym.Env, obj_type: str, color: str) -> List[Tuple[int, int]]:
+def _goto_object_position(env: gym.Env, mission: str) -> Optional[Tuple[int, int]]:
+    """The cell of the object that a GoToObject mission names (e.g., 'go to the red key')."""
+    color, obj_type = mission.lower().split()[-2:]
     grid = env.unwrapped.grid
-    out = []
     for x in range(grid.width):
         for y in range(grid.height):
             obj = grid.get(x, y)
-            if obj is None:
-                continue
-            if getattr(obj, "type", None) == obj_type and getattr(obj, "color", None) == color:
-                out.append((x, y))
-    return out
-
-
-def _neighbors4(x: int, y: int):
-    return [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-
-
-def _bfs_path(env: gym.Env, start: Tuple[int, int], goals: set) -> Optional[List[Tuple[int, int]]]:
-    grid = env.unwrapped.grid
-    width, height = grid.width, grid.height
-
-    def in_bounds(p):
-        x, y = p
-        return (0 <= x < width) and (0 <= y < height)
-
-    q = [start]
-    parent = {start: None}
-    while q:
-        cur = q.pop(0)
-        if cur in goals:
-            path = [cur]
-            while parent[path[-1]] is not None:
-                path.append(parent[path[-1]])
-            path.reverse()
-            return path
-        for nx, ny in _neighbors4(*cur):
-            nxt = (nx, ny)
-            if not in_bounds(nxt) or nxt in parent:
-                continue
-            obj = grid.get(nx, ny)
-            if _is_blocking(obj):
-                continue
-            parent[nxt] = cur
-            q.append(nxt)
+            if obj is not None and obj.type == obj_type and obj.color == color:
+                return (x, y)
     return None
 
 
-def _direction_to(from_xy: Tuple[int, int], to_xy: Tuple[int, int]) -> int:
-    """Minigrid internal directions: 0:right, 1:down, 2:left, 3:up."""
-    fx, fy = from_xy
-    tx, ty = to_xy
-    dx, dy = tx - fx, ty - fy
-    if (dx, dy) == (1, 0):
-        return 0
-    if (dx, dy) == (0, 1):
-        return 1
-    if (dx, dy) == (-1, 0):
-        return 2
-    if (dx, dy) == (0, -1):
-        return 3
-    raise ValueError("Not a 4-neighbor move")
-
-
-def _rotation_actions(
-    cur_dir: int, desired_dir: int, left_action: int, right_action: int
-) -> List[int]:
-    delta = (desired_dir - cur_dir) % 4
-    if delta == 0:
-        return []
-    if delta == 1:
-        return [right_action]
-    if delta == 2:
-        return [right_action, right_action]
-    if delta == 3:
-        return [left_action]
-    raise RuntimeError
-
-
 def plan_minigrid_goto_object(env: gym.Env) -> List[int]:
-    """Plan shortest path to a cell adjacent to the target object, then face it and `done`."""
+    """Plans the shortest list of actions that brings the agent next to the object of its mission.
+
+    The plan ends with `done`, the action that collects the reward next to the right object. It is
+    a breadth-first search over the positions and the directions of the agent, so that turning
+    counts as much as stepping forward; walls and objects are in the way. The search looks at the
+    full grid: the planner knows where everything is, the agent does not.
+    """
     _require_minigrid_goto_object_env(env)
-    mission = env.unwrapped.mission
-    color, obj_type = _parse_goto_object_mission(mission)
-    targets = _find_objects(env, obj_type=obj_type, color=color)
-    if not targets:
-        return []
-    target_xy = targets[0]
-
-    grid = env.unwrapped.grid
-    goals = set()
-    for gx, gy in _neighbors4(*target_xy):
-        obj = grid.get(gx, gy)
-        if obj is None and (gx, gy) != target_xy:
-            goals.add((gx, gy))
-    if not goals:
+    unwrapped = env.unwrapped
+    grid, actions = unwrapped.grid, unwrapped.actions
+    target = _goto_object_position(env, unwrapped.mission)
+    if target is None:
         return []
 
-    start_xy = tuple(env.unwrapped.agent_pos)
-    path = _bfs_path(env, start=start_xy, goals=goals)
-    if path is None or len(path) == 0:
-        return []
+    def next_to_target(x, y):
+        return abs(x - target[0]) + abs(y - target[1]) == 1
 
-    A = env.unwrapped.actions
-    left, right, forward, done = int(A.left), int(A.right), int(A.forward), int(A.done)
+    start = (int(unwrapped.agent_pos[0]), int(unwrapped.agent_pos[1]), int(unwrapped.agent_dir))
+    steps = [(1, 0), (0, 1), (-1, 0), (0, -1)]  # MiniGrid directions: right, down, left, up.
+    came_from = {start: None}
+    queue = [start]
+    while queue:
+        pose = queue.pop(0)
+        x, y, direction = pose
+        if next_to_target(x, y):
+            plan = [int(actions.done)]
+            while came_from[pose] is not None:
+                pose, action = came_from[pose]
+                plan.append(action)
+            return plan[::-1]
+        moves = [
+            ((x, y, (direction - 1) % 4), int(actions.left)),
+            ((x, y, (direction + 1) % 4), int(actions.right)),
+        ]
+        ahead = (x + steps[direction][0], y + steps[direction][1])
+        if 0 <= ahead[0] < grid.width and 0 <= ahead[1] < grid.height and grid.get(*ahead) is None:
+            moves.append(((ahead[0], ahead[1], direction), int(actions.forward)))
+        for next_pose, action in moves:
+            if next_pose not in came_from:
+                came_from[next_pose] = (pose, action)
+                queue.append(next_pose)
+    return []
 
-    actions = []
-    cur_dir = int(env.unwrapped.agent_dir)
-    cur_xy = path[0]
 
-    for nxt_xy in path[1:]:
-        desired_dir = _direction_to(cur_xy, nxt_xy)
-        actions += _rotation_actions(cur_dir, desired_dir, left, right)
-        cur_dir = desired_dir
-        actions.append(forward)
-        cur_xy = nxt_xy
+def minigrid_other_mission(env: gym.Env) -> str:
+    """The mission that names the other object of a GoToObject room (not the target)."""
+    unwrapped = env.unwrapped
+    for x in range(unwrapped.grid.width):
+        for y in range(unwrapped.grid.height):
+            obj = unwrapped.grid.get(x, y)
+            if obj is not None and obj.type in ("key", "ball", "box"):
+                if (obj.color, obj.type) != (unwrapped.target_color, unwrapped.targetType):
+                    return f"go to the {obj.color} {obj.type}"
+    raise ValueError("There is no other object in this room.")
 
-    desired_dir = _direction_to(cur_xy, target_xy)
-    actions += _rotation_actions(cur_dir, desired_dir, left, right)
-    actions.append(done)
-    return actions
+
+def minigrid_next_to(env: gym.Env, mission: str) -> bool:
+    """Whether the agent stands next to the object that `mission` names."""
+    target = _goto_object_position(env, mission)
+    if target is None:
+        return False
+    x, y = env.unwrapped.agent_pos
+    return abs(int(x) - target[0]) + abs(int(y) - target[1]) == 1
+
+
+class MiniGridFrames(gym.Wrapper):
+    """Keeps a picture of the room for every step of the current episode, in `self.frames`."""
+
+    def reset(self, **kwargs):
+        result = self.env.reset(**kwargs)
+        self.frames = [self.env.unwrapped.get_frame(tile_size=24)]
+        return result
+
+    def step(self, action):
+        result = self.env.step(action)
+        self.frames.append(self.env.unwrapped.get_frame(tile_size=24))
+        return result
+
+
+def plot_minigrid_views(env: gym.Env, obs: dict):
+    """Shows the room from above and, next to it, what the agent sees: its 7x7 view."""
+    unwrapped = env.unwrapped
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3.6))
+    axes[0].imshow(unwrapped.get_frame(tile_size=32))
+    axes[0].set_title("The room (the lighter area is in view)", fontsize=10)
+    axes[1].imshow(unwrapped.get_frame(tile_size=32, agent_pov=True, highlight=False))
+    axes[1].set_title("The agent's view (the agent is at the bottom)", fontsize=10)
+    for ax in axes:
+        ax.axis("off")
+    fig.suptitle(f'"{obs["mission"]}"', fontsize=11)
+    plt.tight_layout(rect=(0, 0, 1, 0.97))
+    return plt.show()
+
+
+def plot_episode_frames(frames: list, title: str = ""):
+    """Shows the frames of an episode (see `MiniGridFrames`) one next to the other."""
+    per_row = 8
+    rows = (len(frames) + per_row - 1) // per_row
+    fig, axes = plt.subplots(rows, per_row, figsize=(per_row * 1.4, rows * 1.55), squeeze=False)
+    for i, ax in enumerate(axes.flat):
+        ax.axis("off")
+        if i < len(frames):
+            ax.imshow(frames[i])
+            ax.set_title(f"t = {i}", fontsize=8, pad=2)
+    fig.suptitle(title, fontsize=10)
+    plt.tight_layout(rect=(0, 0, 1, 0.97))
+    return plt.show()
+
+
+def plot_returns_by_distance(returns, distances):
+    """Shows the returns of a dataset: how many episodes got which, and how the start matters."""
+    returns, distances = np.asarray(returns), np.asarray(distances)
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
+    axes[0].hist(returns, bins=20, range=(0, 1), color="tab:blue")
+    axes[0].set_xlabel("Return of the episode")
+    axes[0].set_ylabel("Episodes")
+    axes[0].set_title("Returns in the dataset", fontsize=10)
+    values = sorted(set(distances.tolist()))
+    axes[1].scatter(distances, returns, s=4, alpha=0.15, color="tab:blue")
+    axes[1].plot(values, [returns[distances == d].mean() for d in values], "o-", color="tab:orange")
+    axes[1].plot(values, [returns[distances == d].max() for d in values], "--", color="gray")
+    axes[1].set_xlabel("Steps of the shortest plan from the start")
+    axes[1].set_ylabel("Return")
+    axes[1].set_title("Mean (orange) and best (dashed) by distance", fontsize=10)
+    plt.tight_layout()
+    return plt.show()
+
+
+def plot_return_dial(targets, returns, lengths, twin_return, twin_length):
+    """Shows what a return-conditioned policy collects for each target, and a twin without one."""
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    axes[0].plot([0, 1], [0, 1], ":", color="gray", label="achieved = desired")
+    axes[0].plot(targets, returns, "o-", color="tab:blue", label="with the return token")
+    axes[0].axhline(twin_return, color="tab:orange", label="twin (no return token)")
+    axes[0].set_xlabel("Desired return")
+    axes[0].set_ylabel("Mean return over the episodes")
+    axes[0].set_ylim(0, 1)
+    axes[0].legend(fontsize=8)
+    axes[1].plot(targets, lengths, "o-", color="tab:blue")
+    axes[1].axhline(twin_length, color="tab:orange")
+    axes[1].set_xlabel("Desired return")
+    axes[1].set_ylabel("Mean length of the episodes")
+    plt.tight_layout()
+    return plt.show()
+
+
+def plot_match_map(env: gym.Env, obs: dict, scores):
+    """Shows the room and, over the agent's view, how well each cell matches the mission.
+
+    `scores` has one number for each of the 7x7 cells of the view, in the order of `obs["image"]`.
+    """
+    unwrapped = env.unwrapped
+    scores = np.asarray(scores, dtype=np.float32).reshape(7, 7).T  # Rows of the picture are y.
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
+    axes[0].imshow(unwrapped.get_frame(tile_size=32))
+    axes[0].set_title("The room", fontsize=10)
+    axes[1].imshow(unwrapped.get_frame(tile_size=32, agent_pov=True, highlight=False))
+    axes[1].set_title("The agent's view", fontsize=10)
+    image = axes[2].imshow(scores, cmap="viridis")
+    axes[2].set_title("Match of each cell with the mission", fontsize=10)
+    fig.colorbar(image, ax=axes[2], fraction=0.046)
+    for ax in axes:
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.suptitle(f'"{obs["mission"]}"', fontsize=11)
+    plt.tight_layout(rect=(0, 0, 1, 0.97))
+    return plt.show()
+
+
+def minigrid_view_cell(obs: dict) -> Optional[int]:
+    """Where the object of the mission is in the agent's view, if it is in view at all.
+
+    Returns the index of its cell in the flattened 7x7 view (the order of `obs["image"]`).
+    """
+    from minigrid.core.constants import COLOR_TO_IDX, OBJECT_TO_IDX
+
+    color, obj_type = obs["mission"].lower().split()[-2:]
+    image = obs["image"]
+    found = np.argwhere(
+        (image[..., 0] == OBJECT_TO_IDX[obj_type]) & (image[..., 1] == COLOR_TO_IDX[color])
+    )
+    return int(found[0][0] * 7 + found[0][1]) if len(found) else None

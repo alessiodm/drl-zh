@@ -8,7 +8,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
-from torch.distributions.normal import Normal
 
 import gymnasium as gym
 from util.gymnastics import DEVICE
@@ -92,7 +91,7 @@ def collect_trajectory_segment(
     s_obs = torch.zeros(batch_dim + obs_shape).to(DEVICE)
     s_actions = torch.zeros(batch_dim + action_shape).to(DEVICE)
     s_logprobs = torch.zeros(batch_dim).to(DEVICE)
-    s_values = torch.zeros(batch_dim + (2,) if with_intrinsic_values else ()).to(DEVICE)
+    s_values = torch.zeros(batch_dim + ((2,) if with_intrinsic_values else ())).to(DEVICE)
     s_rewards = torch.zeros(batch_dim).to(DEVICE)
     s_dones = torch.zeros(batch_dim).to(DEVICE)
 
@@ -165,22 +164,29 @@ class ReplayBuffer:
     """
 
     def __init__(self, buffer_size: int = 1e5, sample_size: int = 128):
-        """Initializes the buffer with an internal deque of size `buffer_size`."""
-        self.memory = deque(maxlen=int(buffer_size))
+        """Initializes the buffer: a list of at most `buffer_size` items, used as a ring."""
+        self.memory = []
+        self.capacity = int(buffer_size)
+        self.oldest = 0  # Position of the oldest item once the buffer is full.
         self.sample_size = sample_size
 
     def add(self, state, action, reward, next_state, done):
         """Stores a single step / experience of an agent."""
         stored_action = np.atleast_1d(action)
         e = Experience(state, stored_action, reward, next_state, done)
-        self.memory.append(e)
+        if len(self.memory) < self.capacity:
+            self.memory.append(e)
+        else:
+            self.memory[self.oldest] = e
+            self.oldest = (self.oldest + 1) % self.capacity
 
     def sample(self, sample_size=_sentinel):
         """Randomly selects `batch_size` items from the buffer, stacks them, and returns them."""
         actual_sample_size = self.sample_size if sample_size is _sentinel else sample_size
-        all_indices = np.arange(len(self.memory))
-        selection = np.random.choice(all_indices, size=actual_sample_size)
-        experiences = [e for i in selection if (e := self.memory[i]) is not None]
+        n = len(self.memory)
+        selection = np.random.choice(n, size=actual_sample_size)
+        # Index i is the i-th oldest item (a list gives fast random access, a deque does not).
+        experiences = [self.memory[(self.oldest + i) % n] for i in selection]
         return ReplayBuffer.unpack(experiences)
 
     def sample_all(self):
@@ -189,9 +195,9 @@ class ReplayBuffer:
         NOTE: `sample()` uses `np.random.choice` *with replacement* (the default), so calling
         `self.sample(sample_size=len(self))` would yield duplicates and miss some stored
         transitions — fine for stochastic mini-batch training, but wrong for "give me everything"
-        callers (e.g. building a train/holdout split). We materialize the deque directly.
+        callers (e.g. building a train/holdout split). We read the stored items directly.
         """
-        return ReplayBuffer.unpack(list(self.memory))
+        return ReplayBuffer.unpack(self.memory[self.oldest :] + self.memory[: self.oldest])
 
     @staticmethod
     def unpack(experiences: list[Experience]):
@@ -211,6 +217,7 @@ class ReplayBuffer:
     def clear(self):
         """Clears the buffer."""
         self.memory.clear()
+        self.oldest = 0
 
     def __len__(self):
         return len(self.memory)
@@ -275,6 +282,22 @@ class ActorNetworkSAC(nn.Module):
 
 
 class AgentSAC:
+    """The SAC agent of the actor-critic notebook (05_AC), with these differences (05 in
+    parentheses):
+
+    - alpha tunes itself by default: it starts at 1.0, whatever `alpha` is, and stays in
+      [0.011, 1.0] (fixed at 0.2);
+    - the log std of the policy is clamped to [-20, 2] (tanh, then mapped into [-5, 2]);
+    - the gradients of critics and actor are clipped to norm `max_norm` (no clipping);
+    - the target critics have their own schedule, `target_update_freq`, and tau 0.005 (updated
+      with the actor, tau 0.001);
+    - the critics have 256 and 256 hidden units (400 and 300);
+    - gamma 0.995, learning rates 3e-4 and 3e-4, batches of 256, a buffer of 1e6, learning after
+      2,000 stored steps (0.99, 1e-4 and 1e-3, 128, 1e5, 128);
+    - `learn(experiences, step)`: `step` schedules the actor and target updates
+      (`learn(experiences, alpha=0.2)`, with the agent's own step counter).
+    """
+
     def __init__(
         self,
         state_size,
@@ -335,9 +358,15 @@ class AgentSAC:
         self.learning_started = False
 
     @torch.no_grad
-    def act(self, states):
+    def act(self, states, deterministic: bool = False):
+        """Returns the actions for `states`: sampled from the policy (the default, what training
+        needs) or, with `deterministic=True`, its mean action (the usual choice for evaluation)."""
         states = torch.from_numpy(states).float().to(DEVICE)
-        actions, _ = self.actor.get_action(states)
+        if deterministic:
+            mean, _ = self.actor(states)
+            actions = torch.tanh(mean) * self.actor.action_scale + self.actor.action_bias
+        else:
+            actions, _ = self.actor.get_action(states)
         return actions.cpu().numpy()
 
     def add_experience(self, state, action, reward, next_state, done):
@@ -452,12 +481,18 @@ class SAC:
         solved_score=215.0,
         max_episodes=23_300,
         max_t=1_000,
+        grad_updates_per_step=1,
     ):
+        """`grad_updates_per_step`: gradient updates per environment step. With a vectorized
+        environment of N sub-environments, that is per vector step, i.e. per N real transitions."""
+        if grad_updates_per_step < 1:
+            raise ValueError(f"grad_updates_per_step must be >= 1, got {grad_updates_per_step}")
         self.env = env
         self.agent = agent
         self.solved_score = solved_score
         self.max_episodes = max_episodes
         self.max_t = max_t
+        self.grad_updates_per_step = grad_updates_per_step
 
     def train(self):
         if isinstance(self.env, gym.vector.VectorEnv):
@@ -478,7 +513,12 @@ class SAC:
                 )
                 next_state, reward, terminated, truncated, _ = self.env.step(action)
                 done = terminated or truncated
-                self.agent.step(state, action, reward, next_state, done)
+                # The buffer gets `terminated`: at a time limit the critic still bootstraps.
+                self.agent.step(state, action, reward, next_state, terminated)
+                # `agent.step` did one update (indexed `t_step`); the others follow, consecutive.
+                if len(self.agent.memory) > self.agent.start_mem_size:
+                    for k in range(1, self.grad_updates_per_step):
+                        self.agent.learn(self.agent.memory.sample(), self.agent.t_step + k)
                 state = next_state
                 score += reward
                 if done:
@@ -501,6 +541,13 @@ class SAC:
         num_envs = self.env.num_envs
         total_timesteps = self.max_episodes * self.max_t
         episode_scores = np.zeros(num_envs, dtype=np.float32)
+        # With next-step autoreset, the step after an episode ends only resets that sub-env: its
+        # "transition" jumps to the new episode with reward 0, so we do not store it. With
+        # same-step autoreset, the last observation of a finished episode is in `infos`.
+        mode = self.env.metadata.get("autoreset_mode", gym.vector.AutoresetMode.NEXT_STEP)
+        if mode == gym.vector.AutoresetMode.DISABLED:
+            raise ValueError("SAC needs a vectorized environment with autoreset enabled.")
+        resetting = np.zeros(num_envs, dtype=bool)
         states, _ = self.env.reset()
 
         print("Start collecting data...", end="")
@@ -510,20 +557,28 @@ class SAC:
                 if self.agent.learning_started
                 else self.env.action_space.sample()
             )
-            next_states, rewards, terminateds, truncateds, _ = self.env.step(actions)
+            next_states, rewards, terminateds, truncateds, infos = self.env.step(actions)
             dones = terminateds | truncateds
             for i in range(num_envs):
+                if resetting[i]:
+                    continue
+                next_state = next_states[i]
+                if mode == gym.vector.AutoresetMode.SAME_STEP and dones[i]:
+                    next_state = infos["final_obs"][i]
+                # The buffer gets `terminated`: at a time limit the critic still bootstraps.
                 self.agent.add_experience(
-                    states[i], actions[i], rewards[i], next_states[i], dones[i]
+                    states[i], actions[i], rewards[i], next_state, terminateds[i]
                 )
+            if mode == gym.vector.AutoresetMode.NEXT_STEP:
+                resetting = dones
 
-            self.agent.t_step += num_envs
             if len(self.agent.memory) > self.agent.start_mem_size:
                 if not self.agent.learning_started:
                     self.agent.learning_started = True
                     print("\rLearning started...          ", end="")
-                experiences = self.agent.memory.sample()
-                self.agent.learn(experiences, global_step)
+                for k in range(self.grad_updates_per_step):
+                    experiences = self.agent.memory.sample()
+                    self.agent.learn(experiences, global_step * self.grad_updates_per_step + k)
 
             states = next_states
             episode_scores += rewards

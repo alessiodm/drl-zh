@@ -1,6 +1,3 @@
-# Local model assets (Kokoro TTS, etc.)
-.localassets/
-
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -167,11 +164,9 @@ cython_debug/
 checkpoints/
 runs/
 
-# DRL Companion transcripts
-.companion/
+# MuJoCo writes its warnings to this file in the working directory
+MUJOCO_LOG.TXT
 
-# Extension build artifacts
-extension/out/
-extension/node_modules/
-extension/*.vsix
-node_modules/
+# 03_DQN saves its trained network and scores in the working directory
+/dqn_weights.pth
+/dqn_scores.csv

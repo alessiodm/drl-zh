@@ -300,6 +300,42 @@ def plot_grid(grid, qtable=None, agent_pos: tuple[int, int] = None):
     return fig, PlotData(grid, ax, agent_marker, state_value_texts)
 
 
+def plot_qtables(grid, qtables, titles=None):
+    """Plots one grid per Q-table, side by side: in every free cell the value of its best action and
+    an arrow for each best action (ties get one arrow each); terminal cells show their symbol."""
+    qtables = qtables if isinstance(qtables, list) else [qtables]
+    titles = titles or [""] * len(qtables)
+    symbols = {"T": "T\n+1", "B": "B\n-1", "G": "G\n+10", "N": "N\n-10"}
+    # Half an arrow for each action, in image coordinates (the y axis points down).
+    steps = {"UP": (0, -0.2), "RIGHT": (0.2, 0), "DOWN": (0, 0.2), "LEFT": (-0.2, 0)}
+    arrow = dict(arrowstyle="-|>", color="black")
+    colors_matrix = np.array([[CELL_VALUES[marker] for marker in row] for row in grid.cells])
+    width, height = 0.8 * grid.width + 0.4, 0.8 * grid.height + 0.4
+    fig, axes = plt.subplots(1, len(qtables), figsize=(width * len(qtables), height))
+    for ax, qtable, title in zip(np.atleast_1d(axes), qtables, titles):
+        ax.imshow(colors_matrix, cmap=CMAP, norm=NORM)
+        ax.set_title(title)
+        ax.set_xticks(np.arange(grid.width + 1) - 0.5, labels=[])
+        ax.set_yticks(np.arange(grid.height + 1) - 0.5, labels=[])
+        ax.tick_params(length=0)
+        ax.grid()
+        for state, action_values in qtable.table.items():
+            x, y = state.x, grid.height - state.y - 1
+            cell = grid.cells[y][x]
+            if cell in symbols:
+                ax.text(x, y, symbols[cell], ha="center", va="center", fontsize=10)
+            elif cell != Cell.WALL:
+                best = max(action_values.values())
+                ax.text(x, y - 0.22, f"{best:.2f}", ha="center", va="center", fontsize=10)
+                for action in [a for a, v in action_values.items() if best - v < 1e-9]:
+                    dx, dy = steps[action.name]
+                    ax.annotate(
+                        "", (x + dx, y + 0.2 + dy), (x - dx, y + 0.2 - dy), arrowprops=arrow
+                    )
+    fig.tight_layout()
+    return fig
+
+
 def run_simulation(mdp, policy, max_iterations=20, frames_per_state=10):
     steps = simulate_mdp(mdp, policy, max_iterations)
 

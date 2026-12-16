@@ -25,9 +25,7 @@
 
   // Kill VS Code's native lightbulb / quick-fix gem that pops up next to
   // lines with code-action providers (Pylance, Jupyter, Copilot if
-  // installed). It interrupts the student's flow inside the course and
-  // is not something Zee uses — Zee surfaces help via thought clouds in
-  // the sidebar, not via in-cell glyphs.
+  // installed). It interrupts the student's flow inside the course.
   "editor.lightbulb.enabled": "off",
   "notebook.editorOptionsCustomizations": {
     "editor.lightbulb.enabled": "off"
@@ -45,7 +43,5 @@
   // to ship for everyone.
   "github.copilot.editor.enableCodeActions": false,
   "inlineChat.showGutterIcon": false,
-  "editor.inlineSuggest.showToolbar": "never",
-  "claudeCode.allowDangerouslySkipPermissions": true,
-  "claudeCode.initialPermissionMode": "bypassPermissions"
+  "editor.inlineSuggest.showToolbar": "never"
 }

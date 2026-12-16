@@ -1,0 +1,143 @@
+# Publishes the course image to the GitHub Container Registry: the CPU environment, code-server
+# with its extensions, and the public repository checked out (the Dockerfile's `standalone`
+# stage), for amd64 and arm64. Each architecture builds natively on its own runner and pushes by
+# digest; the last job joins the two into one multi-architecture tag.
+#
+# Nothing starts this workflow by itself. After a release is on `main`, run it by hand: the
+# Actions tab, "Publish image", "Run workflow", from `main`, with the version to publish.
+name: Publish image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Image tag to publish, for example 3.5.0
+        required: true
+        type: string
+      latest:
+        description: Also publish this image as `latest`
+        type: boolean
+        default: true
+      ref:
+        description: Branch or tag of the public repository to check out in the image
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DRLZH_REPO: https://github.com/alessiodm/drl-zh.git
+  DRLZH_REF: ${{ inputs.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Registry names must be lower case.
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: standalone
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            BASE_IMAGE=ubuntu:24.04
+            TORCH_VARIANT=cpu
+            DRLZH_REPO=${{ env.DRLZH_REPO }}
+            DRLZH_REF=${{ env.DRLZH_REF }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.runner }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.runner }}
+          # Always clone again: a cached clone of a branch would be stale.
+          no-cache-filters: standalone
+
+      # On each architecture: the pushed image imports the course's libraries.
+      - name: Check the pushed image
+        run: |
+          image="$IMAGE@${{ steps.build.outputs.digest }}"
+          docker run --rm --entrypoint python "$image" -c "
+          import torch, gymnasium, mujoco, ale_py, pettingzoo, minigrid, ray, optuna
+          import transformers, peft, pygame, Box2D
+          print('torch', torch.__version__, '| gymnasium', gymnasium.__version__)
+          assert torch.version.cuda is None, 'expected the CPU build of torch'
+          "
+          docker run --rm --entrypoint git "$image" -C /home/coder/project log --oneline -1
+
+      - name: Export digest
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "$RUNNER_TEMP/digests/${digest#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.runner }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ inputs.version }}
+            type=raw,value=latest,enable=${{ inputs.latest }}
+
+      - name: Create the multi-architecture image and push it
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          # shellcheck disable=SC2046 # the -t flags and the digests are meant to split into words
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf "$IMAGE@sha256:%s " *)
+
+      - name: Show the published image
+        run: docker buildx imagetools inspect "$IMAGE:${{ inputs.version }}"

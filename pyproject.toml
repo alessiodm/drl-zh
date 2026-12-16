@@ -1,55 +1,75 @@
-[tool.poetry]
+[project]
 name = "drl-zh"
-version = "2.0.0"
-package-mode = false
+version = "3.5.0"
 description = "Deep Reinforcement Learning: Zero to Hero!"
-authors = ["Alessio Della Motta <alessio.dellamotta@gmail.com>"]
+authors = [{ name = "Alessio Della Motta", email = "alessio.dellamotta@gmail.com" }]
 license = "MIT"
 readme = "README.md"
+# Python is held at 3.14 because ray and ale-py have no wheels for 3.15 yet (nor does pillow
+# 11.3, which moviepy 2.2 keeps below 12).
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "gymnasium[atari,box2d,mujoco,other]>=1.3.0,<2",
+    "ale-py>=0.12.1,<0.13",
+    # pygame-ce is the maintained community fork; pettingzoo and gymnasium both moved to it. It
+    # installs into the same `pygame` import namespace.
+    "pygame-ce>=2.5.7,<3",
+    "matplotlib>=3.10.9,<4",
+    "ipykernel>=7.2.0,<8",
+    "ipywidgets>=8.1.8,<9",
+    "notebook>=7.5.6,<8",
+    "moviepy>=2.2.1,<3",
+    "mujoco>=4.1.0,<5",
+    "pandas>=3.0.3,<4",
+    "peft>=0.22.0,<0.23",
+    "minigrid>=3.1.0,<4",
+    "pettingzoo>=1.26.1,<2",
+    # MPE environments were split out of PettingZoo 1.26 into their own package.
+    "mpe2>=1.1.0,<2",
+    "pymunk>=7.2.0,<8",
+    "supersuit>=3.10.0,<4",
+    "transformers>=5.9.0,<6",
+    "seaborn>=0.13.2,<0.14",
+    "ray[default]>=2.55.1,<3",
+    "optuna>=5.1.0,<6",
+    "plotly>=7.2.0,<8",
+    "kaleido>=1.3.0,<2",
+    "tensorboard>=2.20.0,<3",
+]
 
-[tool.poetry.dependencies]
-# Python is held at 3.13 because ale-py has no wheels for 3.14 yet (every other
-# dependency here supports 3.14).
-python = ">=3.13,<3.14"
-gymnasium = { extras = [
-    "atari",
-    "box2d",
-    "mujoco",
-    "other",
-], version = "^1.3.0" }
-ale-py = "^0.11.2"
-# pygame-ce is the maintained community fork; pettingzoo 1.26 and gymnasium 1.3
-# both moved to it. It installs into the same `pygame` import namespace.
-pygame-ce = "^2.5.7"
-matplotlib = "^3.10.9"
-ipykernel = "^7.2.0"
-ipywidgets = "^8.1.8"
-notebook = "^7.5.6"
-moviepy = "^2.2.1"
-mujoco = "^3.8.1"
-torch = "^2.12.0"
-pandas = "^3.0.3"
-peft = "^0.19.1"
-minigrid = "^3.1.0"
-pettingzoo = "^1.26.1"
-# MPE environments were split out of PettingZoo 1.26 into their own package.
-mpe2 = "^1.1.0"
-pymunk = "^7.2.0"
-supersuit = "^3.10.0"
-transformers = "^5.9.0"
-# Adding the Poetry dependency to work within a virtual environment, and avoiding Poetry to
-# uninstall itself when syncing deps with `install --sync`...
-poetry = "^2.4.1"
-seaborn = "^0.13.2"
-ray = {extras = ["default"], version = "^2.55.1"}
-optuna = "^4.8.0"
-plotly = "^6.7.0"
-kaleido = "^1.3.0"
-tensorboard = "^2.20.0"
+# PyTorch comes in two mutually exclusive flavors, selected as dependency groups:
+#
+#   uv sync                                         # `torch` group (the default): wheel from
+#                                                   # PyPI, which bundles CUDA on Linux (~2.5 GB)
+#   uv sync --no-default-groups --group torch-cpu   # CPU-only wheel from the PyTorch CPU index
+#                                                   # (~200 MB) - no NVIDIA GPU, or slow connection
+#
+# Both flavors are resolved into the single uv.lock. The CPU Docker build (see
+# docker-compose.cpu.yml) uses the second form.
+[dependency-groups]
+torch = ["torch>=2.12.0,<3"]
+torch-cpu = ["torch>=2.12.0,<3"]
+
+[tool.uv]
+# This repo isn't a Python package, just a dependency container for the notebooks.
+package = false
+default-groups = ["torch"]
+conflicts = [[{ group = "torch" }, { group = "torch-cpu" }]]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", group = "torch-cpu" }]
+
+# Explicit: this index is only consulted for packages that reference it by name (i.e., torch
+# above). Everything else still resolves from PyPI.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# gymnasium[box2d] builds box2d-py from source, which needs the `swig` executable at build time.
+# Providing it here means no system-wide swig install is required.
+[tool.uv.extra-build-dependencies]
+box2d-py = ["swig"]
 
 [tool.black]
 line-length = 100
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
