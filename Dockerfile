@@ -30,11 +30,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 #   libgl1, libegl1        - EGL loader for PyOpenGL / MuJoCo headless render
 #                            (real GL libs come from the NVIDIA container runtime
 #                            via NVIDIA_DRIVER_CAPABILITIES=graphics)
+#   libglib2.0-0t64        - OpenCV, for the Atari preprocessing in 03_DQN
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential \
     libgl1 \
     libegl1 \
+    libglib2.0-0t64 \
     ca-certificates \
     curl \
     wget \
